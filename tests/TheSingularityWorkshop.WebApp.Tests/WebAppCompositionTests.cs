@@ -3,12 +3,40 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Hosting;
 using TheSingularityWorkshop.WebApp.Infrastructure;
+using TheSingularityWorkshop.FSM_REST;
 using Xunit;
 
 namespace TheSingularityWorkshop.WebApp.Tests;
 
 public sealed class WebAppCompositionTests
 {
+    [Fact]
+    public async Task Rest_transport_double_returns_a_controlled_response_without_network_io()
+    {
+        var expected = new RestResponse(
+            503,
+            "Service Unavailable",
+            new Dictionary<string, string>
+            {
+                ["X-Emulation-Provider"] = WebEnvironmentEmulation.ProviderId
+            },
+            """{"error":"controlled-outage"}""");
+        var transport = new DeterministicRestTransport(expected);
+        var request = new RestRequest(
+            "GET",
+            new Uri("https://catalog.test/items/42"),
+            new Dictionary<string, string> { ["X-Test-Request"] = "rest-contract" });
+
+        var response = await transport.SendAsync(request);
+
+        Assert.Same(expected, response);
+        Assert.Same(request, transport.LastRequest);
+        Assert.Equal(503, response.StatusCode);
+        Assert.False(response.IsSuccessStatusCode);
+        Assert.Equal("controlled-outage", response.Deserialize<JsonElement>().GetProperty("error").GetString());
+        Assert.Equal(WebEnvironmentEmulation.ProviderId, response.Headers["X-Emulation-Provider"]);
+    }
+
     [Fact]
     public async Task Host_exposes_a_deterministic_health_response_over_http()
     {
@@ -98,6 +126,19 @@ public sealed class WebAppCompositionTests
         using var response = await client.GetAsync("/__emulation/echo");
 
         Assert.Equal(System.Net.HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    private sealed class DeterministicRestTransport(RestResponse response) : IRestTransport
+    {
+        public RestRequest? LastRequest { get; private set; }
+
+        public Task<RestResponse> SendAsync(
+            RestRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            LastRequest = request;
+            return Task.FromResult(response);
+        }
     }
 
     [Fact]
