@@ -1,14 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 390" role="img" aria-labelledby="title desc">
 <title>WebEnvironmentEmulation class diagram</title>
-<desc>WebEnvironmentEmulation maps a development and testing only echo endpoint using the host environment and returns a non-production request observation.</desc>
-<rect x="80" y="35" width="600" height="250" rx="12" fill="#18243a" stroke="#78a9e8" stroke-width="2"/>
-<rect x="80" y="35" width="600" height="42" rx="12" fill="#263b5d"/>
-<text x="380" y="62" fill="#ffffff" font-family="sans-serif" font-size="20" text-anchor="middle">WebEnvironmentEmulation</text>
-<line x1="80" y1="77" x2="680" y2="77" stroke="#78a9e8"/>
-<text x="105" y="112" fill="#dce8f8" font-family="monospace" font-size="16">+ ProviderId : string</text>
-<line x1="80" y1="132" x2="680" y2="132" stroke="#78a9e8"/>
-<text x="105" y="168" fill="#dce8f8" font-family="monospace" font-size="15">+ MapWebEnvironmentEmulation(</text>
-<text x="130" y="192" fill="#dce8f8" font-family="monospace" font-size="15">endpoints : IEndpointRouteBuilder)</text>
-<text x="105" y="240" fill="#9fc2f2" font-family="sans-serif" font-size="15">Maps only in Development / Testing</text>
-<text x="105" y="263" fill="#9fc2f2" font-family="sans-serif" font-size="15">Returns request metadata, never header values</text>
+<desc>WebEnvironmentEmulation maps Development and Testing only HTTP echo and cookie transport probes. The cookie probe sets, observes, and clears a non-secret test marker without creating an authenticated session.</desc>
+<rect x="70" y="30" width="680" height="330" rx="12" fill="#18243a" stroke="#78a9e8" stroke-width="2"/>
+<rect x="70" y="30" width="680" height="44" rx="12" fill="#263b5d"/>
+<text x="410" y="59" fill="#ffffff" font-family="sans-serif" font-size="20" text-anchor="middle">WebEnvironmentEmulation</text>
+<line x1="70" y1="74" x2="750" y2="74" stroke="#78a9e8"/>
+<text x="98" y="108" fill="#dce8f8" font-family="monospace" font-size="15">+ ProviderId : string</text>
+<text x="98" y="132" fill="#dce8f8" font-family="monospace" font-size="15">+ SessionCookieName : string</text>
+<line x1="70" y1="150" x2="750" y2="150" stroke="#78a9e8"/>
+<text x="98" y="184" fill="#dce8f8" font-family="monospace" font-size="14">+ MapWebEnvironmentEmulation(endpoints)</text>
+<text x="98" y="220" fill="#9fc2f2" font-family="sans-serif" font-size="15">/echo: request metadata, never header values</text>
+<text x="98" y="248" fill="#9fc2f2" font-family="sans-serif" font-size="15">/cookie: set → read presence → clear</text>
+<text x="98" y="276" fill="#9fc2f2" font-family="sans-serif" font-size="15">Cookie: HttpOnly, SameSite=Strict, scoped path</text>
+<text x="98" y="304" fill="#9fc2f2" font-family="sans-serif" font-size="15">No session store, identity, or authorization grant</text>
+<text x="98" y="337" fill="#f0c987" font-family="sans-serif" font-size="15">Mapped only in Development / Testing</text>
 </svg>
