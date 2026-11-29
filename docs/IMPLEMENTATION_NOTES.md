@@ -6,7 +6,7 @@ This is not yet a general page-authoring system. The current catalog resolves on
 
 ## Local web-environment emulation
 
-The host maps HTTP echo and cookie-transport probes under `/__emulation` only in `Development` and `Testing`. Their provider identity is `webapp.local-test-emulator`. Echo responses expose method, path, query values, and header names but not header values. The cookie probe demonstrates a fixed non-secret marker cookie's set/read-presence/clear round trip; it is not a server-side session store, identity, authentication, or authorization grant. Integration tests cover the cookie attributes, redacted value, invalid operations, and Production route isolation. See [Local Web Environment Emulation](WEB_ENVIRONMENT_EMULATION.md). See [Local Web Environment Emulation](WEB_ENVIRONMENT_EMULATION.md).
+The host maps HTTP echo and cookie-transport probes under `/__emulation` only in `Development` and `Testing`. Their provider identity is `webapp.local-test-emulator`. Echo responses expose method, path, query values, and header names but not header values. The cookie probe demonstrates a fixed non-secret marker cookie's set/read-presence/clear round trip; it is not a server-side session store, identity, authentication, or authorization grant. Integration tests cover the cookie attributes, redacted value, invalid operations, and Production route isolation. See [Local Web Environment Emulation](WEB_ENVIRONMENT_EMULATION.md).
 
 ## Dependency direction
 
