@@ -4,6 +4,10 @@ This repository now has a concrete .NET 10 browser-host vertical slice. The deve
 
 This is not yet a general page-authoring system. The current catalog resolves only the temporary local Moniker compatibility bundle, and the landing Experience is assembled by fixed host code. Preserve useful browser presentation work while replacing the prototype lifecycle with manifest-driven web content composed through FSM_COS. WebApp is the web host manifestation of the AnyApp role; it must not depend on the desktop AnyApp executable or use its local bridge as the required runtime.
 
+## Local web-environment emulation
+
+The host maps a small HTTP echo contract at `/__emulation/echo` only in `Development` and `Testing`. Its provider identity is `webapp.local-test-emulator`; responses expose request method, path, query values, and header names, but not header values. The endpoint is a deterministic host test probe—not authentication, authorization, a proxy, or a production service. It is covered by integration tests, including a Production 404 check. See [Local Web Environment Emulation](WEB_ENVIRONMENT_EMULATION.md).
+
 ## Dependency direction
 
 The intended dependency direction is:
