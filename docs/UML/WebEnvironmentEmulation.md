@@ -4,22 +4,24 @@
 
 ## Responsibility
 
-Maps one deliberately narrow HTTP echo endpoint for local development and automated tests. It is not an authentication provider, proxy, service emulator, or production endpoint.
+Maps deliberately narrow HTTP contract probes for local development and automated tests. These are not authentication providers, proxies, session stores, or production endpoints.
 
 ## Public surface
 
 - `ProviderId`: stable identity string, `webapp.local-test-emulator`.
-- `MapWebEnvironmentEmulation(IEndpointRouteBuilder)`: maps `/__emulation/echo` only when the host environment is Development or Testing.
+- `SessionCookieName`: stable test cookie name, `webapp-emulation-session`.
+- `MapWebEnvironmentEmulation(IEndpointRouteBuilder)`: maps the probes only when the host environment is Development or Testing.
 
-## Request and response
+## HTTP probes
 
-The route accepts GET, POST, PUT, PATCH, and DELETE. Its response contains the provider identity, non-production mode marker, HTTP method, path, query values, and sorted header names. It deliberately excludes header values, cookies, credentials, and request bodies.
+- `GET|POST|PUT|PATCH|DELETE /__emulation/echo`: reports provider/mode, method, path, query values, and sorted header names. It deliberately excludes header values, cookies, credentials, and request bodies.
+- `GET /__emulation/cookie?operation=set|read|clear`: sets a fixed non-secret test marker cookie, observes only its presence on a subsequent request, or emits a deletion instruction. The cookie is HttpOnly, SameSite=Strict, scoped to `/__emulation`, and Secure on HTTPS requests. There is no server-side session store or authorization decision.
+- Unknown cookie operations return HTTP 400.
 
 ## Trust boundary
 
-The route is not registered in Production. This is a deterministic host contract probe, not a substitute for real authentication, authorization, or downstream service trust.
+The probes are not registered in Production. Every successful response identifies the provider and non-production mode. The cookie value is not returned by the endpoint and must never be treated as an identity or credential.
 
 ## UML
 
 ![WebEnvironmentEmulation class diagram](assets/WebEnvironmentEmulation.svg)
-
