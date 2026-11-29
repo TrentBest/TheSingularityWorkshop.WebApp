@@ -47,6 +47,48 @@ public sealed class WebAppCompositionTests
     }
 
     [Fact]
+    public async Task Testing_environment_emulates_a_restricted_cookie_round_trip()
+    {
+        using var factory = new WebApplicationFactory<Program>()
+            .WithWebHostBuilder(builder => builder.UseEnvironment("Testing"));
+        using var client = factory.CreateClient();
+
+        using var setResponse = await client.GetAsync("/__emulation/cookie?operation=set");
+        Assert.Equal(System.Net.HttpStatusCode.OK, setResponse.StatusCode);
+        var setCookie = Assert.Single(setResponse.Headers.GetValues("Set-Cookie"));
+        Assert.Contains($"{WebEnvironmentEmulation.SessionCookieName}=", setCookie);
+        Assert.Contains("httponly", setCookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("samesite=strict", setCookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("path=/__emulation", setCookie, StringComparison.OrdinalIgnoreCase);
+
+        var cookiePair = setCookie.Split(';', 2)[0];
+        using var readRequest = new HttpRequestMessage(HttpMethod.Get, "/__emulation/cookie?operation=read");
+        readRequest.Headers.Add("Cookie", cookiePair);
+        using var readResponse = await client.SendAsync(readRequest);
+        using var readDocument = JsonDocument.Parse(await readResponse.Content.ReadAsStringAsync());
+        Assert.True(readDocument.RootElement.GetProperty("cookiePresent").GetBoolean());
+        Assert.Equal("read", readDocument.RootElement.GetProperty("operation").GetString());
+        Assert.False(readDocument.RootElement.TryGetProperty("cookieValue", out _));
+
+        using var clearResponse = await client.GetAsync("/__emulation/cookie?operation=clear");
+        Assert.Equal(System.Net.HttpStatusCode.OK, clearResponse.StatusCode);
+        var clearCookie = Assert.Single(clearResponse.Headers.GetValues("Set-Cookie"));
+        Assert.Contains("expires=", clearCookie, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Testing_environment_rejects_unknown_cookie_emulation_operations()
+    {
+        using var factory = new WebApplicationFactory<Program>()
+            .WithWebHostBuilder(builder => builder.UseEnvironment("Testing"));
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/__emulation/cookie?operation=impersonate");
+
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Production_environment_does_not_register_the_emulation_endpoint()
     {
         using var factory = new WebApplicationFactory<Program>()
