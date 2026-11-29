@@ -26,6 +26,8 @@ app.UseAntiforgery();
 app.MapGet("/health", () => Results.Ok(new { status = "ok", host = "WebApp" }))
     .WithName("WebAppHealth");
 
+app.MapWebEnvironmentEmulation();
+
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
