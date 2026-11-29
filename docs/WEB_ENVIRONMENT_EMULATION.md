@@ -53,6 +53,8 @@ WebApp does not need to recreate a REST client or transport abstraction. The Wor
 
 The WebApp test suite references FSM_REST and includes a controlled 503 response test double. This proves the existing transport contract can be consumed by the web-host ecosystem; it does not introduce a second REST API or client framework.
 
+When CI enables repository-source mode, FSM_REST must resolve its FSM_API dependency from the sibling `FSM_API/development` checkout as well. Mixing FSM_REST source with the published FSM_API package can place two incompatible versions of the same assembly identity in the test graph; the source-mode project reference prevents that split and keeps the graph aligned to development source.
+
 Keep the boundary explicit:
 
 - **Outbound REST calls:** FSM_REST owns request/response and transport contracts. WebApp or a domain MicroBundle supplies application policy and chooses/configures the transport.
