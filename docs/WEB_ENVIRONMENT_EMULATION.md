@@ -47,6 +47,16 @@ The WebApp integration tests verify:
 4. Unknown cookie operations return HTTP 400.
 5. Production mode does not register the emulation endpoints and the echo route returns 404.
 
-## Next extensions
+## REST client transport boundary
 
-Add further emulators only when a concrete host contract needs deterministic proof—for example controlled authentication outcomes, REST service doubles, or WebSocket/SSE behavior. Each emulator must have an explicit non-production identity and tests proving it cannot be mistaken for a production provider.
+WebApp does not need to recreate a REST client or transport abstraction. The Workshop already provides [FSM_REST](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST), whose `IRestTransport` contract separates a REST capability from its communication mechanism. Its `HttpClientRestTransport` is the production HTTP adapter; tests can implement `IRestTransport` directly and return deterministic `RestResponse` values without network access.
+
+The WebApp test suite references FSM_REST and includes a controlled 503 response test double. This proves the existing transport contract can be consumed by the web-host ecosystem; it does not introduce a second REST API or client framework.
+
+Keep the boundary explicit:
+
+- **Outbound REST calls:** FSM_REST owns request/response and transport contracts. WebApp or a domain MicroBundle supplies application policy and chooses/configures the transport.
+- **Inbound HTTP endpoints:** ASP.NET Core and WebApp own route mapping, host lifecycle, cookies, headers, authentication/authorization policy, and server responses. FSM_REST is not an ASP.NET endpoint framework.
+- **Test behavior:** a deterministic `IRestTransport` fake controls the downstream response; it must never be registered as a production provider.
+
+Add further emulators only when a concrete host contract needs deterministic proof—for example controlled authentication outcomes or WebSocket/SSE behavior. Each must have an explicit non-production identity and tests proving it cannot be mistaken for a production provider.
