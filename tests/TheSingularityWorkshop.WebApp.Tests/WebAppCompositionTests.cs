@@ -1,6 +1,7 @@
 using System.Threading;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Hosting;
 using TheSingularityWorkshop.WebApp.Infrastructure;
 using Xunit;
 
@@ -20,6 +21,41 @@ public sealed class WebAppCompositionTests
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal("ok", document.RootElement.GetProperty("status").GetString());
         Assert.Equal("WebApp", document.RootElement.GetProperty("host").GetString());
+    }
+
+    [Fact]
+    public async Task Testing_environment_exposes_explicit_non_production_http_emulator()
+    {
+        using var factory = new WebApplicationFactory<Program>()
+            .WithWebHostBuilder(builder => builder.UseEnvironment("Testing"));
+        using var client = factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/__emulation/echo?scenario=smoke&repeat=1");
+        request.Headers.Add("X-Test-Contract", "present");
+
+        using var response = await client.SendAsync(request);
+
+        Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var root = document.RootElement;
+        Assert.Equal(WebEnvironmentEmulation.ProviderId, root.GetProperty("provider").GetString());
+        Assert.Equal("non-production-emulation", root.GetProperty("mode").GetString());
+        Assert.Equal("POST", root.GetProperty("method").GetString());
+        Assert.Equal("/__emulation/echo", root.GetProperty("path").GetString());
+        Assert.Equal("smoke", root.GetProperty("query").GetProperty("scenario").GetString());
+        Assert.Contains("X-Test-Contract", root.GetProperty("headerNames").EnumerateArray()
+            .Select(value => value.GetString()));
+    }
+
+    [Fact]
+    public async Task Production_environment_does_not_register_the_emulation_endpoint()
+    {
+        using var factory = new WebApplicationFactory<Program>()
+            .WithWebHostBuilder(builder => builder.UseEnvironment("Production"));
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync("/__emulation/echo");
+
+        Assert.Equal(System.Net.HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]
