@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" role="img" aria-labelledby="title desc">
+<title>WebEnvironmentEmulation class diagram</title>
+<desc>WebEnvironmentEmulation maps a development and testing only echo endpoint using the host environment and returns a non-production request observation.</desc>
+<rect x="80" y="35" width="600" height="250" rx="12" fill="#18243a" stroke="#78a9e8" stroke-width="2"/>
+<rect x="80" y="35" width="600" height="42" rx="12" fill="#263b5d"/>
+<text x="380" y="62" fill="#ffffff" font-family="sans-serif" font-size="20" text-anchor="middle">WebEnvironmentEmulation</text>
+<line x1="80" y1="77" x2="680" y2="77" stroke="#78a9e8"/>
+<text x="105" y="112" fill="#dce8f8" font-family="monospace" font-size="16">+ ProviderId : string</text>
+<line x1="80" y1="132" x2="680" y2="132" stroke="#78a9e8"/>
+<text x="105" y="168" fill="#dce8f8" font-family="monospace" font-size="15">+ MapWebEnvironmentEmulation(</text>
+<text x="130" y="192" fill="#dce8f8" font-family="monospace" font-size="15">endpoints : IEndpointRouteBuilder)</text>
+<text x="105" y="240" fill="#9fc2f2" font-family="sans-serif" font-size="15">Maps only in Development / Testing</text>
+<text x="105" y="263" fill="#9fc2f2" font-family="sans-serif" font-size="15">Returns request metadata, never header values</text>
+</svg>
