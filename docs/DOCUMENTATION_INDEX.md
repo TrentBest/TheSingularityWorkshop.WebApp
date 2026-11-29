@@ -6,6 +6,7 @@ The WebApp documentation is layered so that the repository explains its own role
 
 - [Architecture](ARCHITECTURE.md) — what WebApp owns and where it sits.
 - [Implementation Notes](IMPLEMENTATION_NOTES.md) — how the current host is actually built.
+- [Local Web Environment Emulation](WEB_ENVIRONMENT_EMULATION.md) — the explicit non-production HTTP contract probe and its trust boundary.
 - [Roadmap](ROADMAP.md) — current proving-ground work and future integration.
 - [Experience Manifestation Theory](EXPERIENCE_MANIFESTATION_THEORY.md) — why one Experience can have multiple manifestations.
 
