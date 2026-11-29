@@ -4,11 +4,11 @@
 
 WebApp can host deterministic local/test implementations of ordinary web contracts so application behavior can be exercised in CI without deployment or external infrastructure.
 
-The first implementation is intentionally small: an HTTP echo endpoint available only in the ASP.NET Core Development and Testing environments.
+The current implementation provides two deliberately small probes, both available only in the ASP.NET Core Development and Testing environments.
 
-## Try it
+## HTTP request echo
 
-Start WebApp with the environment set to Development, then send:
+Send a request such as:
 
 ```http
 POST /__emulation/echo?scenario=smoke
@@ -19,23 +19,34 @@ The response identifies the provider as `webapp.local-test-emulator` and reports
 
 The endpoint supports GET, POST, PUT, PATCH, and DELETE so tests can verify method-sensitive host behavior without invoking a real downstream service.
 
+## Cookie transport round trip
+
+Use `GET /__emulation/cookie?operation=set` to receive a deterministic, non-secret test cookie. Send that cookie back to `GET /__emulation/cookie?operation=read`; the response reports only whether the named cookie was present. Use `operation=clear` to receive an expired cookie instruction.
+
+The cookie is named `webapp-emulation-session`, scoped to `/__emulation`, marked HttpOnly and SameSite=Strict, and marked Secure when the incoming request uses HTTPS. Its fixed value is a test marker, not an identity, credential, authenticated session, or authorization grant. The emulator has no server-side session store and makes no authentication decision.
+
+Unknown operations return HTTP 400. Cookie values are never included in JSON responses.
+
 ## Trust boundary
 
-- The endpoint is not mapped in Production.
-- The provider labels every response as `non-production-emulation`.
-- It does not authenticate callers, authorize application actions, proxy requests, or impersonate an external service.
-- Header values, cookies, credentials, and request bodies are not returned.
+- Neither endpoint is mapped in Production.
+- Every successful response identifies the provider as `webapp.local-test-emulator` and the mode as `non-production-emulation`.
+- The endpoints do not authenticate callers, authorize application actions, proxy requests, or impersonate an external service.
+- The echo endpoint does not return header values, cookies, credentials, or request bodies.
+- The cookie endpoint demonstrates cookie transport attributes and round-trip presence only; it does not implement session persistence.
 - This is a contract probe, not a production mock-server framework.
 
-Production authentication, authorization, credentials, and service trust remain real host responsibilities.
+Production authentication, authorization, credentials, session policy, and service trust remain real host responsibilities.
 
 ## Verification
 
 The WebApp integration tests verify:
-1. Testing mode exposes the endpoint and returns the provider identity.
+1. Testing mode exposes the echo endpoint and returns the provider identity.
 2. Method, path, query, and header-name observations match the incoming request.
-3. Production mode does not register the endpoint and returns 404.
+3. The cookie probe sets expected browser cookie attributes, recognizes a returned cookie without disclosing its value, and emits a clear instruction.
+4. Unknown cookie operations return HTTP 400.
+5. Production mode does not register the emulation endpoints and the echo route returns 404.
 
 ## Next extensions
 
-Add further emulators only when a concrete host contract needs deterministic proof—for example session/cookie behavior, controlled authentication outcomes, REST service doubles, or WebSocket/SSE behavior. Each emulator must have an explicit non-production identity and tests proving it cannot be mistaken for a production provider.
+Add further emulators only when a concrete host contract needs deterministic proof—for example controlled authentication outcomes, REST service doubles, or WebSocket/SSE behavior. Each emulator must have an explicit non-production identity and tests proving it cannot be mistaken for a production provider.
