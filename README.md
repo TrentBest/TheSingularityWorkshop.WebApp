@@ -8,6 +8,15 @@
 **Explore the [WebApp architecture portal](https://trentbest.github.io/TheSingularityWorkshop.WebApp/)** — a static entry point explaining the current host boundary and its implementation status.
 
 [![Sith Policy](assets/sith-policy.svg)](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/workflows/sith-policy.yml)
+
+## Branch policy
+
+This repository follows the two-branch Sith policy:
+
+- **`development`** is the active integration branch for current source, dependency integration, builds, tests, and documentation.
+- **`master`** is the release-aligned branch and preserves the last published/released state. It is not the place for ongoing development work.
+
+Keep routine changes on `development`. Promotion to `master`, package publication, releases, and deployments are separate governed actions and are never implied by a passing build.
 > **AnyApp for the web: browser-facing inputs and interaction for FSM_COS—not another application runtime.**
 
 WebApp is **AnyApp hosted for the web**. It accepts web-based content and browser input, composes the requested Experience through FSM_COS, and presents observable state back through web UI. The existing Windows/WPF AnyApp is a sibling host—not a desktop service WebApp must depend on. WebApp must not own a parallel meaning or lifecycle for an Experience.
