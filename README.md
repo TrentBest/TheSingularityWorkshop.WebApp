@@ -5,7 +5,7 @@
 [![WebApp Pages](https://img.shields.io/website?url=https%3A%2F%2Ftrentbest.github.io%2FTheSingularityWorkshop.WebApp%2F&label=Pages&style=flat-square)](https://trentbest.github.io/TheSingularityWorkshop.WebApp/)
 [![Pages workflow](https://img.shields.io/github/actions/workflow/status/TrentBest/TheSingularityWorkshop.WebApp/pages.yml?branch=development&style=flat-square&label=Pages%20build)](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/workflows/pages.yml)
 
-**Explore the [WebApp architecture portal](https://trentbest.github.io/TheSingularityWorkshop.WebApp/)** — a static entry point explaining the current host boundary and its implementation status.
+**WebApp is AnyApp for the web**: the Workshop host for browser input, HTTP boundaries, web adapters, server lifecycle, and presentation of observable Experience results.
 
 [![Sith Policy](assets/sith-policy.svg)](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/workflows/sith-policy.yml)
 
@@ -13,54 +13,52 @@
 
 This repository follows the two-branch Sith policy:
 
-- **`development`** is the active integration branch for current source, dependency integration, builds, tests, and documentation.
-- **`master`** is the release-aligned branch and preserves the last published/released state. It is not the place for ongoing development work.
+- **`development`** is the active integration branch for source, dependencies, builds, tests, and documentation.
+- **`master`** is the release-aligned branch and preserves the last published/released state.
 
-Keep routine changes on `development`. Promotion to `master`, package publication, releases, and deployments are separate governed actions and are never implied by a passing build.
-> **AnyApp for the web: browser-facing inputs and interaction for FSM_COS—not another application runtime.**
+Keep routine changes on `development`. Promotion to `master`, package publication, releases, and deployments are separate governed actions; a passing build does not authorize them.
 
-WebApp is **AnyApp hosted for the web**. It accepts web-based content and browser input, composes the requested Experience through FSM_COS, and presents observable state back through web UI. The existing Windows/WPF AnyApp is a sibling host—not a desktop service WebApp must depend on. WebApp must not own a parallel meaning or lifecycle for an Experience.
+## One host role, multiple manifestations
+
+WebApp is a browser-facing host manifestation, not a client that forwards every interaction to the desktop executable. It is not a second composition engine or Experience execution authority.
 
 ```mermaid
 flowchart LR
-  U[Browser user] --> W[WebApp<br/>web input + presentation]
-  W --> A[AnyApp<br/>application intent]
-  A --> C[FSM_COS<br/>composition + execution boundary]
-  C --> F[FSM_API<br/>state progression]
-  F --> V[Observable result]
-  V --> W
+  U[Browser input] --> W[WebApp: web host]
+  W --> M[Experiences: canonical manifest]
+  M --> R[MicroBundleRepository: verified artifacts]
+  R --> C[FSM_COS: composition]
+  C --> X[RuntimeAssembly]
+  X --> E[Canonical execution owner]
+  E --> O[Observable state / result]
+  O --> W
   P[WebPage or other web consumer] -. consumes .-> W
 ```
 
-## 🟦 01 What
+The boundaries are deliberate:
+- Experiences owns Experience identity, manifests, and authored content.
+- MicroBundleRepository owns immutable artifact identity, retrieval, and hash-verified bytes.
+- FSM_COS composes MicroBundles into a `RuntimeAssembly`; its optional registry retains compositions and selected-runtime metadata, not execution.
+- A canonical execution owner must advance the composed Experience and own lifecycle; that typed `RuntimeAssembly` integration is not yet established for WebApp.
+- WebApp owns the browser/server manifestation and renders state returned by the execution layer.
 
-A focused web-facing adapter: browser UI, user input, browser capabilities, and the safe translation of browser events into application-level requests.
+The desktop AnyApp and WebApp are sibling host manifestations. WebApp must not depend on the desktop WPF executable as a portable runtime library.
 
-## 🟣 02 Why
+## Current implementation
 
-WebApp is the web host manifestation of the AnyApp role, not a client that forwards browser activity to the desktop executable. Web content and browser inputs flow through the web host into FSM_COS; the same application intent should remain meaningful when the manifestation changes.
+The .NET 10 ASP.NET Core Razor Components host has real-host HTTP integration coverage for health, Development/Testing-only echo and cookie probes, Production route isolation, and deterministic FSM_REST transport behavior.
 
-## 🩵 03 How
+The local Moniker composition and host-owned landing simulation remain transitional and separate. The simulation still owns page/actor FSMs and a private heartbeat; it is not proof that the FSM_COS `RuntimeAssembly` is the Experience being advanced.
 
-WebApp receives web content and browser input, validates the Experience request and artifact identity, composes through FSM_COS, and presents results. The desktop AnyApp does the analogous job for desktop content and input. FSM_COS remains the composition/execution boundary; FSM_API provides state-machine progression. Neither host should replace those responsibilities with a competing semantic loop.
+The shared ecosystem now has an Experiences schema-v1 manifest and a MicroBundleRepository portable artifact/materialization path. Package-consumer availability, trusted-publisher admission for in-process assembly materialization, and the canonical execution-owner integration remain open. SHA-256 verifies integrity; it is not a code sandbox.
 
-## 🟢 04 See it in a minute
+## Pages
 
-The repository currently has no verified public WebApp URL, so a public demo cannot honestly be promised. [WebPage](https://github.com/TrentBest/WebPage) was built first—the chicken before the egg—and is the early web experience that should ultimately consume WebApp as its host/platform. It is useful proving-ground evidence, not the definition of WebApp's purpose.
+The current Pages destination is a static architecture portal, not the live ASP.NET host or a running Experience. The public route should be treated as unverified until a separately authorized deployment succeeds and the live route is checked. The current Pages workflow can deploy automatically on qualifying pushes to `development`; resolve that publication gate before changing `docs/site/**` or the workflow.
 
-For local verification, use the .NET 10 commands in [Development](#development). The current gateway → Moniker → hub vertical slice is transitional implementation, not yet proof of the intended AnyApp-for-web boundary.
+## Documentation
 
-## 🟪 05 Documentation and theory
-
-[Documentation Index](docs/DOCUMENTATION_INDEX.md) · [Architecture](docs/ARCHITECTURE.md) · [Implementation Notes](docs/IMPLEMENTATION_NOTES.md) · [Security Model](docs/SECURITY_MODEL.md) · [Source-grounded runtime UML](docs/assets/webapp-anyapp-runtime-uml.svg)
-
-The class map distinguishes existing source dependencies from the intended request/result seam, which is not yet proven end to end.
-
----
-
-## Current implementation versus target
-
-The current development implementation still creates a page FSM and 100 actor FSM contexts in `WebAppExperienceRuntime`, and advances them through a private heartbeat. That is useful as a visible prototype, but it is **not** the target architecture. The migration must replace this duplicate lifecycle with web input and presentation connected to canonical AnyApp/FSM_COS behavior, with deterministic tests proving the path.
+[Documentation Index](docs/DOCUMENTATION_INDEX.md) · [Architecture](docs/ARCHITECTURE.md) · [Implementation Notes](docs/IMPLEMENTATION_NOTES.md) · [Execution Boundary Audit](docs/EXPERIENCE_EXECUTION_BOUNDARY_AUDIT.md) · [Readiness](docs/WEBAPP_READINESS.md) · [Security Model](docs/SECURITY_MODEL.md) · [Roadmap](docs/ROADMAP.md)
 
 ## Development
 
@@ -70,8 +68,6 @@ Requires .NET 10.
     dotnet build --configuration Release
     dotnet test tests/TheSingularityWorkshop.WebApp.Tests/TheSingularityWorkshop.WebApp.Tests.csproj --configuration Release
     dotnet run
-
-No NuGet publication or deployment is authorized by this documentation change.
 
 ## Design principle
 
