@@ -2,89 +2,82 @@
 
 ## Principle
 
-The browser is an untrusted execution environment and a powerful user-facing surface.
+The browser is an untrusted execution environment and a powerful user-facing surface. WebApp must never turn convenience into authority.
 
-The WebApp must never turn convenience into authority.
+## Immutable identity and artifact retrieval
 
-## Boundaries
+An Experience manifest references portable MicroBundle identity using canonical ontology + exact version + SHA-256. Keep this distinct from:
+- repository-local numeric artifact storage ID;
+- platform-local slot;
+- MicroBundleDomain runtime ID.
 
-### Published content
+Never treat a display name or URL alone as sufficient artifact identity. Resolve the portable identity through MicroBundleRepository's explicit binding, retrieve the exact artifact, and fail closed on missing or mismatched bytes. The repository artifact object verifies SHA-256 against the retrieved content.
 
-Published Experience and MicroBundle identities are immutable references.
+**A digest is integrity evidence, not trust.** Matching bytes do not prove who published them, whether their code is safe, or whether execution is sandboxed.
 
-Use:
+## Materialization and code execution
 
-```
-BundleId + Version + ContentHash
-```
+The shared assembly materializer loads managed .NET code in-process and requires trusted publishers. Before WebApp enables this path, the host must define an explicit publisher trust/admission policy and ensure only approved artifacts can reach materialization. Do not accept arbitrary browser-selected assembly bytes, dynamically load user uploads, or describe hash verification as a sandbox.
 
-to address an artifact.
+Keep artifact retrieval, identity verification, publisher authorization, materialization, composition, and execution as separate auditable steps. A successful materialization is not a successful composition; a successful composition is not a running Experience.
 
-Never treat a display name or URL alone as sufficient artifact identity.
+## Web-hosted Experience requests
 
-### Web-hosted Experience execution
+WebApp is the web manifestation of the AnyApp host role. Browser input is intent, not authority to:
+- load arbitrary assemblies;
+- execute commands or access the host filesystem;
+- bypass artifact validation or publisher policy;
+- alter local runtime configuration;
+- authorize a capability the Experience manifest or host policy does not permit.
 
-WebApp is the web manifestation of the AnyApp host role. It validates the requested Experience manifest, immutable artifact identities, and authorization policy before resolving web-delivered artifacts and composing through FSM_COS. Browser input is intent, not authority to load arbitrary assemblies, execute commands, or bypass artifact validation.
+Validate the canonical Experiences manifest and all bounded request fields before repository access or composition. Enforce resource limits and cancellation across manifest parsing, artifact retrieval, materialization, composition, and execution.
 
-The web host must not depend on the desktop AnyApp process for its own runtime composition. Any shared manifest/request-result contract should be host-neutral and must not drag WPF or desktop lifecycle into WebApp.
+The web host must not depend on the desktop AnyApp process for its own runtime composition. Shared manifest/request-result contracts must remain host-neutral and must not drag WPF or desktop lifecycle into WebApp.
 
-### Optional desktop launch and local bridge
+## Execution and lifecycle
 
-The `anyapp://` protocol is an optional desktop-companion launch path for Experiences that explicitly request it. It accepts launch intent, not arbitrary instructions. It is not the canonical execution path for ordinary WebApp Experiences.
+FSM_COS composes and returns a `RuntimeAssembly`. Its optional `RuntimeExperienceRegistry` retains assemblies and tracks selected-runtime metadata; activation is not execution, and removal does not stop or dispose bundles.
 
-AnyApp validates the requested identity and obtains artifacts through its own trusted path.
+The canonical execution owner must enforce lifecycle, authorization, cancellation, failure handling, and resource limits. WebApp must render its reported state and must not create a private heartbeat that advances semantic Experience state.
 
-The loopback bridge should use:
+## Optional desktop launch and local bridge
 
-- Origin validation
-- short-lived launch/session tokens
-- protocol version validation
-- message size limits
-- bounded message types
-- session state
-- replay protection where applicable
-- rate/resource limits
-- explicit disconnect behavior
+The `anyapp://` protocol is an optional desktop-companion launch path for Experiences that explicitly request it. It accepts bounded launch intent, not arbitrary instructions. It is not the canonical execution path for ordinary WebApp Experiences.
 
-### XR
+Any loopback bridge must use:
+- strict Origin validation;
+- short-lived launch/session tokens;
+- protocol version validation;
+- message size limits and bounded message types;
+- explicit session state and expiry;
+- replay protection where applicable;
+- rate/resource limits;
+- explicit disconnect behavior.
 
-XR APIs are capability- and user-consent-driven. The WebApp should request only what the active Experience needs.
+## Local/test web emulation
 
-## Data minimization
+The `/__emulation` echo and cookie probes are Development/Testing-only and must remain unavailable in Production. They demonstrate HTTP and cookie behavior; they do not provide a production service, identity, authentication, authorization, or server-side session store. Do not expose secret header or cookie values in diagnostic responses.
 
-Capability reports should contain only information needed for the current interaction.
+## XR and data minimization
 
-Browser user-agent/platform information should not become a general-purpose fingerprinting database.
+XR APIs are capability- and user-consent-driven. Request only what the active Experience needs. Capability reports should contain only information needed for the current interaction; browser user-agent/platform information must not become a general-purpose fingerprinting database.
 
 ## No ambient authority
 
-The WebApp should not be able to:
+WebApp should not be able to:
+- read arbitrary desktop files;
+- invoke arbitrary desktop commands;
+- upload arbitrary assemblies to AnyApp;
+- alter local runtime configuration without an explicit protocol contract;
+- silently downgrade from a verified artifact to an unverified artifact.
 
-- read arbitrary desktop files
-- invoke arbitrary desktop commands
-- upload arbitrary assemblies to AnyApp
-- alter local runtime configuration without an explicit protocol contract
+## Failure behavior and threat tests
 
-## Failure behavior
-
-Security failures should produce bounded, user-visible errors and terminate the affected operation.
-
-Do not silently downgrade from a verified artifact to an unverified artifact.
-
-## Threat model to test
-
-Before calling the bridge production-ready, test at minimum:
-
-- forged launch URIs
-- missing/expired tokens
-- token replay
-- invalid Origin
-- malformed JSON
-- oversized messages
-- unsupported protocol versions
-- duplicate session messages
-- disconnected peers
-- artifact hash mismatch
-- unavailable repository
-- local-network permission denial
-- browser refresh during an active session
+Security failures should produce bounded, user-visible errors and terminate the affected operation. Test at minimum:
+- invalid/missing Experience manifests and forged launch requests;
+- missing artifact, hash mismatch, conflicting dependency versions, and unavailable repository;
+- untrusted publisher and materializer identity mismatch;
+- missing/expired tokens, token replay, invalid Origin, malformed JSON, oversized messages, unsupported protocol versions;
+- duplicate session messages, disconnected peers, and browser refresh during active work;
+- local-network permission denial;
+- cancellation, execution failure, host shutdown, and proof that no work survives its owner.
