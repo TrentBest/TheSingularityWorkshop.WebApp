@@ -1,54 +1,106 @@
 # Experience Execution Boundary Audit
 
 **Branch reviewed:** `development`  
-**Review date:** 2026-10-20  
-**Scope:** WebApp host, FSM_COS composition contract, and the currently documented FSM_API progression path. This is a source/documentation audit, not proof of a complete runtime integration.
+**Review date:** 2026-12-08  
+**Scope:** WebApp, Experiences manifest contract, FSM_COS composition/registry, and MicroBundleRepository artifact resolution/materialization. This is a source audit, not proof of end-to-end WebApp execution.
 
 ## Finding
 
-The current WebApp slice composes a local Moniker MicroBundle through FSM_COS and separately progresses a host-owned landing-page/actor FSM through FSM_API. Those are two paths. Their coexistence does not prove that the `RuntimeAssembly` returned by FSM_COS is the Experience that FSM_API progresses.
+The central WebApp execution gap remains, but the shared architecture has advanced since the 2026-10-20 audit. The earlier wording that no artifact-to-bundle materializer exists is stale. Current development sources now provide a portable Experience manifest schema, immutable artifact identity and hash-verifying retrieval, and a portable REST catalog/materializer path. FSM_COS also has a runtime-experience host and registry.
 
-This is a real integration gap, not something to fix by renaming or wrapping the existing heartbeat.
+Those additions do **not** establish a canonical execution owner for a composed `RuntimeAssembly`. FSM_COS explicitly describes its registry as composition-result retention and selection metadata only. It does not execute, schedule, stop, unload, or dispose MicroBundles. The WebApp prototype still has a separate host-owned landing simulation and private heartbeat. The integration must connect the canonical manifest and verified artifact closure to a real execution owner before that heartbeat can be retired.
 
-## Source-grounded responsibility boundary
+## Current shared contracts verified on `development`
 
-The FSM_COS development-branch document [Runtime Boundary](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/blob/development/docs/RUNTIME_BOUNDARY.md) explicitly defines the boundary as:
+### 1. Experience identity
 
-- FSM_COS resolves and loads MicroBundles, performs arbitration, and returns `RuntimeAssembly`.
-- Starting an Experience, stepping FSM_API process groups, and platform lifecycle remain outside FSM_COS.
-- Assembly is not execution.
+The Experiences repository publishes `docs/contracts/experience-manifest.schema.json` and an example. Schema version 1 requires an Experience ID/key/version/title, one or more immutable artifact roots, and semantic capability requirements. Each artifact root carries:
 
-The FSM_COS [Consuming MicroBundles](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/blob/development/docs/CONSUMING_MICROBUNDLES.md) describes a catalog that resolves manifest roots/dependencies to instantiated `IMicroBundle` objects. That catalog/composition contract alone does not establish how an artifact becomes a trusted executable bundle or who advances the resulting Experience.
+- `bundleId`: canonical hierarchical ontology identity (despite the historical property name, not a repository-local numeric ID);
+- exact artifact `version`;
+- `sha256`: 64-character digest.
 
-The FSM_API [tick-boundary and registry-ownership guide](https://github.com/TrentBest/FSM_API/blob/development/Documentation/User%20Guide/Theory/06_Tick_Boundaries_And_Registry_Ownership.md) documents `Interaction.Update(processingGroup)` as a process-group tick followed by deferred-mutation processing. It explicitly warns that this is not a global lock or complete lifecycle abstraction. The public tick primitive is useful execution machinery, but the sources inspected here do not establish a host-neutral Experience owner that binds a manifest/assembly to lifecycle, scheduling, and results.
+The schema rejects additional properties and constrains portable identifiers. WebApp should consume this contract rather than invent another manifest.
 
-The WebApp [Implementation Notes](IMPLEMENTATION_NOTES.md) and [Release Readiness](WEBAPP_READINESS.md) record the current host-owned `WebAppExperienceRuntime`, its private heartbeat, the local Moniker compatibility bundle, and the lack of proof that the composed assembly is the object being executed.
+### 2. Repository identity and verified bytes
 
-## Required integration contract before migration
+MicroBundleRepository Core defines:
 
-Do not remove the current compatibility implementation until the following contract is located in an existing shared layer or deliberately designed and tested there:
+- `MicroBundleArtifactIdentity`: ontology + exact version + SHA-256;
+- `MicroBundleArtifactAddress`: repository-local numeric storage ID + exact version + SHA-256;
+- `MicroBundleArtifact`: copies the supplied bytes and computes SHA-256 before accepting them.
 
-1. **Identity:** a host-neutral Experience request identifies the immutable Experience/manifest and the exact bundle versions and content hashes it requires.
-2. **Composition result:** the FSM_COS `RuntimeAssembly` is associated with that request through a documented, testable boundary. A successful composition alone is not an execution-success result.
-3. **Execution owner:** one canonical, non-presentation owner starts, advances, stops, and observes the Experience and its FSM_API process groups. It must define scheduling, cancellation/disposal, error propagation, and observable state.
-4. **Host adapter:** WebApp submits validated requests and presents state/results from that owner. It does not create a second semantic heartbeat or privately reimplement Experience lifecycle.
-5. **Trusted materialization:** repository delivery and catalog resolution must preserve `BundleId + Version + ContentHash`; hash verification and trust decisions occur before a bundle is accepted. Do not load arbitrary browser-supplied assembly bytes.
-6. **Proof:** tests must demonstrate that the requested manifest determines the composed bundles, the canonical owner advances the associated Experience, browser-visible state changes as a result, and failures do not leave orphaned execution.
+The REST repository resolves portable identity to an explicit repository-local binding, retrieves the artifact, validates its address, and constructs the hash-verifying artifact object. Repository storage IDs must not be confused with portable ontology identity or the MicroBundle's Domain runtime ID.
+
+### 3. Artifact-to-MicroBundle materialization
+
+MicroBundleRepository now defines `IMicroBundleArtifactMaterializer` and an `AssemblyMicroBundleArtifactMaterializer`. It also contains a portable materializer contract and `RestPortableMicroBundleCatalog` under `WORKSHOP_USE_REPOSITORY_SOURCES`.
+
+The portable catalog:
+- requires SHA-256 pins on roots and transitive dependencies;
+- resolves each portable ontology/version/hash to a repository binding;
+- retrieves and verifies artifact bytes;
+- materializes and independently checks the returned portable identity and Domain ID/version;
+- validates the complete portable dependency projection before publishing the catalog generation;
+- allocates platform-local slots and records explicit slot-to-Domain-ID bindings.
+
+This is a real shared artifact bridge, not a WebApp-local invention. However, the inspected portable implementation is conditionally compiled for repository-source mode; WebApp must verify the exact package-consumer availability and dependency versions before relying on it in a production package graph.
+
+**Security qualification:** `AssemblyMicroBundleArtifactMaterializer` loads managed assembly code in-process. Its own remarks state that it must be restricted to trusted publishers. A matching SHA-256 proves byte integrity, not publisher authorization, code safety, or sandboxing. Never accept arbitrary browser-selected assembly bytes or treat hash verification as a security sandbox.
+
+### 4. FSM_COS composition and registry
+
+FSM_COS `RuntimeExperienceHost.ComposeAndRegister` calls `IFsmCos.Execute`, registers the returned `RuntimeAssembly`, and exposes explicit activation/clear operations. `RuntimeExperienceRegistry` retains assemblies keyed by `RuntimeId` and tracks one selected ID.
+
+FSM_COS's current Runtime Boundary and Runtime Experiences documents explicitly limit this helper:
+- registration and activation are metadata operations;
+- the registry does not schedule or execute a workflow;
+- removal does not stop, unload, or dispose MicroBundles;
+- `RuntimeAssembly` is a composition handoff, not a running application.
+
+This is useful host-side composition-result retention, but it is **not** the canonical Experience execution owner.
+
+### 5. Execution owner
+
+The current FSM_Execution development tree inspected for this audit exposes a HeadlessAi host adapter, but no typed `RuntimeAssembly` integration was found in the inspected source tree. FSM_COS documentation also says its direct FSM_Execution `RuntimeAssembly` adapter is not implemented. FSM_API provides process-group progression primitives, but a primitive tick API is not by itself a host-neutral Experience lifecycle contract.
+
+Therefore, the execution owner that binds the composed assembly to start/advance/stop/status/failure/cancellation/disposal remains **not established for WebApp**. This statement is narrower and more accurate than the prior claim that no artifact materialization path exists.
+
+## WebApp source state
+
+The WebApp development source still contains two distinct paths:
+
+1. `WebAppCosRuntime` composes a host-local Moniker compatibility MicroBundle.
+2. `WebAppExperienceRuntime` creates and advances its own page/actor FSMs, owns a 100-actor demonstration population, and runs a private 33 ms heartbeat.
+
+Existing HTTP integration tests prove the actual ASP.NET host, health/echo/cookie behavior, Production isolation of test-only routes, and a deterministic FSM_REST transport failure. They do not prove that an Experience manifest resolves to a verified portable closure, that the resulting `RuntimeAssembly` is advanced by a canonical execution owner, or that its state drives the browser.
+
+## Required WebApp integration sequence
+
+1. **Consume the canonical manifest.** Parse and validate the Experiences schema/example without changing its identity semantics. Map portable ontology references through MicroBundleRepository's explicit identity binding; never conflate portable ontology, repository storage ID, platform slot, and Domain runtime ID.
+2. **Verify the artifact path in both build modes.** Confirm the portable catalog/materializer is available in the package-consumer graph or establish the smallest shared package boundary needed to expose it. Preserve exact version and SHA-256 pins, cancellation, dependency closure validation, and fail-closed behavior.
+3. **Establish trust policy.** Assembly materialization is in-process code execution. Define trusted publisher admission and host configuration before enabling it; hash integrity alone is insufficient.
+4. **Locate or implement the execution owner in its proper shared layer.** It must bind the selected Experience and composed assembly to start, advance, stop, status, failure propagation, cancellation, and resource lifetime. Do not relabel FSM_COS registry activation as execution.
+5. **Prove the vertical slice.** A manifest selects exact artifacts; repository resolution verifies them; FSM_COS composes the intended bundles; the canonical owner advances that same composition; the WebApp browser result changes from owner-reported state.
+6. **Test negative and lifecycle cases.** Include missing/mismatched artifacts, hash mismatch, missing dependency, conflicting versions, untrusted publisher, invalid manifest, cancellation during preload/start, execution failure, host shutdown, and no orphaned work.
+7. **Retire compatibility code only after proof.** Replace the private heartbeat and fixed Moniker bundle only when regression tests prove the new path. Preserve useful presentation behavior without keeping duplicate semantic lifecycle.
 
 ## Migration gates
 
 | Gate | Evidence required | Current status |
 |---|---|---|
-| Locate canonical execution owner | Existing shared source/API and lifecycle contract reviewed | **Not yet established by this WebApp audit** |
-| Bind composition to execution | Test proves the returned assembly is what the owner executes | **Not proven** |
-| Remove private heartbeat | Regression tests cover start/stop, progression, cancellation and disposal | **Blocked** |
-| Replace Moniker compatibility bundle | Manifest-driven artifact identity and trusted materialization verified | **Not proven** |
-| Browser journey | End-to-end test covers success and critical failures | **Not proven** |
+| Canonical Experience identity | Consume schema-v1 manifest and preserve portable identity | **Shared schema exists; WebApp integration not proven** |
+| Verified artifact closure | Repository resolve/download/hash verification and portable materialization | **Shared source path exists; WebApp/package-mode integration not proven** |
+| Trusted publisher policy | Explicit admission/configuration for in-process assembly execution | **Not established by this audit** |
+| FSM_COS composition | Requested closure yields expected `RuntimeAssembly` | **WebApp still uses local Moniker composition** |
+| Canonical execution owner | Same assembly is started/advanced/stopped with observable lifecycle | **Not established for WebApp** |
+| Browser manifestation | Owner-reported state drives HTTP/browser-visible result | **Not proven** |
+| Retire private heartbeat | Lifecycle, failure, cancellation, shutdown, and disposal regressions pass | **Blocked** |
 
-## What would count as evidence
+## Evidence standard
 
-A diagram, interface name, successful `FsmCos.Execute`, or passing startup test is insufficient on its own. Evidence must connect the actual manifest and resolved bundle identities to the canonical execution owner and observable state transitions. Tests should fail if the assembly is composed but never advanced, if a different hard-coded FSM advances instead, or if execution continues after disposal.
+A schema, interface name, materializer, successful composition call, or registry activation is not end-to-end execution evidence. Evidence must connect the exact Experience manifest and immutable artifact identities to the actual composed bundles, the owner that advances those bundles, and an observable browser result. Tests should fail if a different hard-coded FSM advances instead, if a composition is never advanced, or if work continues after cancellation/disposal.
 
 ## Current conclusion
 
-The architectural direction is clear, but the canonical execution-owner contract has not yet been established by this audit. Keep the existing implementation labelled transitional, investigate the shared runtime/Experience contracts next, and do not claim manifest-driven execution or release readiness until the integration gates above are verified.
+The shared ecosystem now has substantially more of the manifest-to-artifact-to-MicroBundle path than the October audit recorded. The missing WebApp link is no longer accurately described as “no materializer exists.” The remaining central gap is the execution/lifecycle owner and its integration with the verified portable closure. Keep WebApp's current landing simulation explicitly transitional; do not claim manifest-driven canonical execution or release readiness until the gates above are proven.
