@@ -1,86 +1,80 @@
-# WebApp Release Readiness
+# WebApp Engineering Readiness
 
-**Current estimate: 55% — not release-ready.** This is an engineering readiness estimate, not a test pass rate and not authorization to publish or deploy.
+**Release state: not release-ready.** No percentage is carried forward: the former 55% estimate and its evidence snapshot were dated October 2026 and are not a defensible current estimate. This ledger distinguishes source/build evidence from architectural completion and public deployment.
 
-**Branch policy:** work on `development`; keep `master` untouched.  
-**Current target:** consume `TheSingularityWorkshop.FSM_COS 0.1.0-alpha.7`.  
-**Release/deployment:** not authorized.
+**Branch policy:** active work on `development`; `master` remains the published immutable state.  
+**Latest verified source checkpoint before this documentation refresh:** `f26a1699be31a52d299b5ac850170aa0ff34214d`.  
+**Latest recorded CI at that checkpoint:** [Build #47619865291](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/47619865291) passed; [Sith Policy #47619865203](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/47619865203) passed. These runs validate that source checkpoint, not this subsequent documentation commit.  
+**Release, package publication, merge, and Pages deployment:** not authorized.
 
-## Verified baseline
+## Verified WebApp capabilities
 
-- The latest source-integration workflow passed on 2026-10-20 (run [39513562614](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/39513562614), commit `01f1c9c87c8435594b0cd90022448a3a2fc2dd83`). It passed source-to-UML inventory validation, all eight UML-validator regression cases, source-graph restore, dependency audit, Release build, and tests. The published-package build was skipped as expected on `development`. Earlier run [39513296978](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/39513296978) is retained as regression-case evidence. Earlier run [39335815591](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/39335815591) reported no vulnerable packages in the restored WebApp application/test source graph; that finding is limited to that graph and run.
-- The application targets .NET 10 and treats compiler warnings as errors.
-- The solution has a test project covering FSM_COS startup composition, Moniker structure, preallocated actor contexts, and FSM-driven entry.
-- The public-feed package reference has been changed from FSM_COS `0.1.0-alpha.5` to `0.1.0-alpha.7`.
-- Third-party GitHub Actions in the build workflow have been changed from movable version tags to the verified immutable commit pins used by the FSM_COS development workflow.
-- CI evidence: [run 153](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/39327389272) and [run 154](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/39327412289) confirm that package-based restore currently fails because alpha.7 is not published. [Run 158](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/39327750610) passed source restore, Release build, and tests.
+- .NET 10 ASP.NET Core Razor Components host with Interactive Server rendering.
+- Real-host HTTP integration tests through `WebApplicationFactory<Program>`.
+- `GET /health`, plus Development/Testing-only `/__emulation/echo` and `/__emulation/cookie` endpoints.
+- Cookie probe demonstrates only a fixed non-secret marker cookie; it does not provide server-side sessions, identity, authentication, or authorization.
+- Tests cover Production isolation of the emulation routes.
+- FSM_REST is reused for outbound REST transport; a deterministic `IRestTransport` test double proves a controlled 503 without network access.
+- Existing local FSM_COS composition and browser-facing landing simulation remain transitional and separate.
 
-## Release gates
+## Current architectural truth
 
-### 1. Build and dependency integrity
+WebApp is **AnyApp for the web**: a host for browser input, web protocols, server lifecycle, and presentation. It is not a second composition engine or the authority for Experience semantics/execution.
 
-- [x] Pin GitHub Actions to immutable commit SHAs.
-- [x] Align the published-package path to FSM_COS alpha.7.
-- [ ] Verify public NuGet restore/build/test against alpha.7 in CI. **Current blocker:** run 153 and run 154 failed package restore because NuGet.org does not yet contain FSM_COS alpha.7 (nearest published version reported by CI: alpha.6). Do not publish it from WebApp; validate the development source graph while alpha.7 remains unpublished.
-- [x] Verify direct and transitive NuGet vulnerability auditing against the restored development source graph. Run [39335815591](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/39335815591) reports no vulnerable packages for the WebApp application and test projects. This is a source-graph result, not a guarantee of security or a substitute for auditing the eventual published-package graph.
-- [x] Re-verify the source-integration workflow after fixing the audit command. Run [39335815591](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/39335815591) passed source restore, dependency audit, Release build, and all 4 tests.
-- [ ] Verify a warning-free Release build and test completion. Run [39335144122](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/39335144122) passed build/tests, but emitted two XML-documentation warnings from the checked-out FSM_API source (`CS1573` and `CS1591`). The source graph is not warning-free yet; determine ownership and fix at the appropriate source rather than suppressing the warnings.
+The shared development stack has progressed beyond the October audit:
 
-### 2. Runtime and architectural ownership
+- **Experiences** publishes a schema-v1 host-independent manifest with Experience identity, portable artifact roots (ontology + exact version + SHA-256), and semantic capability requirements.
+- **MicroBundleRepository** has portable identity resolution, repository-local storage bindings, immutable artifact bytes with SHA-256 verification, and a portable REST catalog/materializer path.
+- **FSM_COS** composes MicroBundles into `RuntimeAssembly` and now offers `RuntimeExperienceHost` / `RuntimeExperienceRegistry` to retain compositions and select a runtime ID.
+- **Important boundary:** FSM_COS documents that this registry is metadata only. It does not start, advance, schedule, stop, unload, or dispose MicroBundles.
+- **Important security boundary:** the assembly materializer loads managed code in-process and must be restricted to trusted publishers. A valid content hash proves integrity, not publisher authorization, code safety, or sandboxing.
+- The portable repository catalog/materializer inspected for this audit is conditionally compiled under `WORKSHOP_USE_REPOSITORY_SOURCES`; WebApp must verify package-consumer availability before relying on it outside repository-source builds.
+- The inspected FSM_Execution development source did not expose a typed `RuntimeAssembly` adapter. FSM_COS documentation likewise says its direct adapter is not implemented. A canonical Experience execution owner integrated with the composed assembly is therefore still not established for WebApp.
 
-See the source-grounded [Experience Execution Boundary Audit](EXPERIENCE_EXECUTION_BOUNDARY_AUDIT.md) for the verified FSM_COS/WebApp responsibility boundary and migration gates. The audit does not claim to have located or implemented a canonical execution owner.
+See [Experience Execution Boundary Audit](EXPERIENCE_EXECUTION_BOUNDARY_AUDIT.md) for exact source-backed contract details and migration gates.
 
-- [ ] Remove the host-owned duplicate landing-Experience implementation from `WebAppExperienceRuntime` once the canonical Experience runtime is consumable.
-- [ ] Eliminate the runtime's private background heartbeat as the owner of semantic lifecycle; execution must follow the canonical FSM/process-group contract and have explicit ownership.
-- [ ] Replace the fixed host-owned Moniker compatibility bundle with a verified canonical artifact.
-- [ ] Demonstrate that composition is followed by actual execution of the composed Experience, not merely a successful `RuntimeAssembly` composition.
-- [ ] Preserve deterministic, observable lifecycle behavior and add regression coverage before removing compatibility code.
+## Remaining implementation gates
 
-### 3. Artifact and browser journey
+### 1. Manifest and artifact integration
 
-- [ ] Load and validate published Experience manifests and immutable artifact identities.
-- [ ] Define/consume the canonical trusted artifact materialization contract: MicroBundleRepository returns hash-verified artifact bytes, while FSM_COS catalogs resolve instantiated `IMicroBundle` objects. The bridge from bytes to a trusted bundle is not proven by these interfaces alone; do not substitute arbitrary assembly loading.
-- [ ] Verify content hashes before use and fail closed on mismatch or repository failure.
-- [ ] Add browser-level end-to-end coverage for the visitor journey and critical error states.
-- [ ] Test malformed/forged launch requests, oversized messages, origin validation, session expiry/replay, and disconnect behavior before calling the AnyApp bridge production-ready.
-- [ ] Verify the intended experience on supported browser targets; do not claim a public deployment until one is actually verified.
+- [ ] Consume the canonical Experiences schema-v1 manifest; do not create a WebApp-specific identity schema.
+- [ ] Map portable ontology identity through the repository's explicit identity binding. Keep portable ontology, repository-local storage ID, platform slot, and Domain runtime ID distinct.
+- [ ] Verify portable catalog/materializer availability in package-consumer mode, not only source-integration mode.
+- [ ] Preserve exact version and SHA-256 pins across roots and transitive dependencies; fail closed on missing, conflicting, or mismatched identities.
+- [ ] Define trusted-publisher admission and host configuration before allowing in-process assembly materialization.
 
-### 4. Documentation and release discipline
+### 2. Composition and execution ownership
 
-- [x] Document the current implementation and remaining artifact-driven migration honestly.
-- [x] Keep readiness ledger synchronized with the latest verified source-integration CI evidence; continue updating it as implementation and CI change.
-- [ ] Recheck README, architecture, roadmap, and security claims against the shipped behavior.
-- [ ] Complete the repository's release checklist and review all changes on `development`.
-- [ ] Obtain explicit release authorization before any publication or deployment.
+- [ ] Replace the fixed local Moniker compatibility catalog with the canonical manifest-selected artifact closure.
+- [ ] Compose the requested closure through FSM_COS and prove the expected `RuntimeAssembly` is returned.
+- [ ] Locate or implement the canonical execution/lifecycle owner in the correct shared layer. It must own start, progression, stop, status, failure, cancellation, and resource lifetime.
+- [ ] Prove that the exact assembly composed from the manifest is the one advanced by that owner. FSM_COS registry activation is not execution.
+- [ ] Replace `WebAppExperienceRuntime`'s host-owned page/actor FSMs and private 33 ms heartbeat only after the replacement path passes lifecycle regression tests.
+- [ ] Render owner-reported state in Razor/browser presentation without WebApp independently advancing semantic state.
 
-## Purpose correction: AnyApp for the web
+### 3. Host and security behavior
 
-The product intent is more precise: **WebApp is AnyApp for the web.** It is a web host in its own right, takes web-based Experience content and browser input, and composes that content through FSM_COS. The Windows/WPF AnyApp executable is a sibling manifestation of the same host role, not a required service or project dependency for WebApp. WebApp should not forward its core execution to the desktop bridge.
+- [ ] Keep inbound ASP.NET hosting distinct from outbound FSM_REST transport.
+- [ ] Add deterministic tests for malformed manifests, forged launch requests, missing artifacts, hash mismatch, untrusted publishers, missing/conflicting dependencies, oversized messages, origin validation, session expiry/replay, disconnect, cancellation, shutdown, and no orphaned execution.
+- [ ] Keep local/test emulators visibly identified and Development/Testing-only. Do not represent them as production services or real identity providers.
+- [ ] Add browser-level end-to-end coverage for the canonical manifest-to-visible-result journey and critical failure states.
 
-The existing AnyApp `ExperienceManifest` and `AnyAppRuntime.Compose` / `ComposeAsync` show useful manifest/composition patterns, but currently live in the `net10.0-windows` WPF `WinExe` project. `AnyAppWebBridge` is a local presentation bridge hosted by the desktop app, not WebApp's canonical runtime. The architectural task is to make the relevant manifest/request-result contract host-neutral as needed, then have WebApp resolve web-delivered artifacts and compose them directly through FSM_COS. A deeper contract gap is now recorded: the repository exposes verified artifact bytes, while `IMicroBundleCatalog` resolves instantiated `IMicroBundle` objects; no trusted byte-to-bundle materialization contract has yet been established in this audit. Do not bridge that gap with arbitrary browser-supplied assembly loading. README, architecture, implementation notes, roadmap, security model, optional-companion boundary, documentation index, and runtime SVG now consistently state the intended direction. The UML no longer implies that the web host's canonical execution path is a handoff into the desktop AnyApp runtime.
+### 4. Documentation and evidence
 
-The current implementation contradicts that target: `WebAppCosRuntime` composes only a local Moniker bundle, while `WebAppExperienceRuntime` owns page/actor FSMs, a 100-actor demonstration, and a private heartbeat. These are prototype paths, not manifest-driven web content composition. Replacing them with the real web-host path is the primary migration blocker, not merely cleanup.
+- [ ] Refresh README, architecture, implementation notes, roadmap, security model, UML, and readiness from the same exact source revision.
+- [ ] Keep diagrams explicit about composition versus execution and verified artifacts versus trusted code.
+- [ ] Extend source-to-UML inventory beyond the current manually maintained C# inventory; no Roslyn declaration drift detector or generated UML is claimed.
+- [ ] Re-run and record build, tests, documentation validation, and Sith Policy against the exact final development SHA.
+- [ ] Keep Pages publication readiness unverified until a separately authorized deployment succeeds and the live route is checked.
 
-## Current technical risk
+## Pages governance and visitor destination
 
-The current `WebAppExperienceRuntime` creates page and actor FSMs in host code, preallocates 100 actor contexts, and starts a private background thread that calls `fsm_API.Interaction.Update` on a 33 ms loop. This is a working vertical slice, but it is not proof that a canonical, manifest-selected Experience owns its lifecycle. The local Moniker bundle and fixed landing simulation are also explicitly transitional in the implementation notes and roadmap.
+The Pages workflow currently has an automatic deploy job conditioned on `github.ref == 'refs/heads/development'`; it does not require an explicit `deploy=true` approval input. Its verification job builds/tests the solution and uploads the static `docs/site` artifact. The deployed site is therefore a static architecture portal, not the live ASP.NET WebApp runtime.
 
-Do not increase readiness merely because the dependency version or workflow hardening changes. The corrected audit step is now verified, but readiness remains 55% because the central runtime/ownership migration, public-package validation, and browser-level security/journey tests are still open. Raise the estimate only when the corresponding release gate is verified with code, tests, and CI evidence.
+The site currently introduces WebApp as “AnyApp, for the web” and describes its role and transitional state. The next destination concept is **Web Host Operations Gateway**: visitors should inspect the actual host boundary, a clearly labelled local/test emulator, request/response behavior, and exact source/CI evidence. The page must distinguish real host behavior from illustrative architecture and must not imply a production service, manifest-driven Experience runtime, or live telemetry that is not implemented.
 
+Before editing `docs/site/**` or the Pages workflow, resolve the automatic deployment gate. No site edit or deployment is included in this readiness refresh.
 
-## Living documentation and visual audit
+## Authorization
 
-The documentation inventory includes the source-grounded `webapp-anyapp-runtime-uml.svg`, `bridge-security-boundary.svg`, and `webapp-anyapp-bridge.svg`. The UML distinguishes observed code from the intended WebApp-owned web-manifest → FSM_COS → browser-result path. The docs now consistently describe the desktop bridge as optional companion behavior. This closes the current wording/diagram inconsistency, not the full living-documentation audit: visuals must stay synchronized with public contracts and remaining documents still need a visual/topic suitability review.
-
-## Source-to-UML documentation status
-
-The initial manual inventory is in [`docs/UML/README.md`](UML/README.md). It maps the current repository C# source units to reviewed Markdown pages and SVG class cards, including the nested `ActorContext`, `ActorPhase`, and `PageContext` types.
-
-This is a documentation foundation, **not a completed automated documentation gate**:
-- the source inventory and diagrams are hand-authored;
-- CI runs a Python standard-library check for C# source-file inventory coverage, existing source paths, a documentation link for each inventory row, UML SVG links for non-entry-point rows, local Markdown links in `docs/UML`, and SVG `title`/`desc` metadata. The expanded inventory gate and all eight deliberate-defect cases passed in [workflow run 39513296978](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/39513296978), including the two cases for missing and nonexistent UML SVG links.
-- no Roslyn-backed declaration/type drift check or diagram regeneration exists yet;
-- the current SVGs are manually authored class cards, not generated from a canonical UML model;
-- Razor components, JavaScript, CSS, and cross-package types are outside this first C# inventory.
-
-Keep the readiness estimate at **55%**. The latest full source-integration gate and all eight deliberate-defect cases are verified by [workflow run 39513562614](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/39513562614), along with source-graph restore, dependency audit, Release build, and tests. Earlier regression evidence is available in [run 39513296978](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/39513296978). The additional cases for missing UML diagram links and missing diagram targets are included in that successful run. This remains a narrow file/link/SVG-metadata gate, not Roslyn declaration drift detection or diagram generation. Adding documentation does not close runtime ownership, public-package compatibility, or browser security/journey blockers. Do not call the overall documentation requirement complete until declaration-to-diagram consistency and the remaining source types are addressed.
+No package publication, release, merge, Pages deployment, branch deletion, or `master` modification is authorized by this document. Continue implementation and validation on `development`; treat a passing build as build evidence, not as publication or runtime proof.
