@@ -1,81 +1,84 @@
 # WebApp Roadmap
 
-## Phase 0 — Theory and implementation baseline
+## Phase 0 — Host and boundary baseline
 
-- [x] establish WebApp repository
-- [x] define WebApp architectural position
-- [x] define Experience manifestation theory
-- [x] define WebApp as the web-host manifestation of the AnyApp role
-- [x] define initial WebXR boundary
-- [x] establish a .NET 10 ASP.NET Core Razor Components host
-- [x] compose a host-owned Moniker bundle through FSM_COS
-- [x] present the composed Moniker through the GUI.Blazor rendering boundary
-- [x] run the landing Experience lifecycle and living actors through FSM_API
-- [ ] review theory against AnyApp, Experiences, FSM_COS, GUI, and MicroBundleRepository
+- [x] establish WebApp repository and .NET 10 ASP.NET Core Razor Components host
+- [x] define WebApp as the web manifestation of the AnyApp host role
+- [x] exercise the actual host over HTTP with `WebApplicationFactory`
+- [x] add Development/Testing-only HTTP echo and cookie emulation with Production isolation
+- [x] reuse FSM_REST for outbound REST transport and deterministic test doubles
+- [x] compose a temporary host-owned Moniker bundle through FSM_COS
+- [x] present the transitional landing simulation through Razor Components
+- [ ] complete end-to-end review against Experiences, MicroBundleRepository, MicroBundleDomain, FSM_COS, FSM_Execution, and FSM_API
 
-## Phase 1 — Artifact-driven browser manifestation
+## Phase 1 — Canonical Experience manifest and artifact closure
 
-- [x] establish the application structure and browser presentation path
-- [x] enter the fixed landing Experience through the Gateway
-- [x] preserve FSM_API progression and FSM_COS composition boundaries in the current slice
-- [ ] replace the temporary host-owned Moniker compatibility bundle with a verified canonical artifact
-- [x] present an initial curated Exploratorium discovery page (manual entries; not yet manifest/artifact-driven)
-- [ ] load published Experience identities and immutable artifact addresses
-- [ ] enter a selected published Experience
-- [ ] preserve and verify immutable artifact identity end-to-end
-- [ ] add explicit **Open in desktop AnyApp** only for Experiences that request a desktop companion
-- [ ] show optional desktop companion connection state
-- [ ] show shared Experience/session identity when a companion is actually connected
-- [ ] exchange bounded events across the optional companion boundary
-- [ ] handle unavailable desktop companion or repository states cleanly without blocking web-hosted execution
+- [ ] consume the Experiences schema-v1 manifest and example without inventing a WebApp identity format
+- [ ] map portable ontology identity through MicroBundleRepository's explicit repository binding
+- [ ] preserve the distinction between portable ontology, repository-local storage ID, platform slot, and Domain runtime ID
+- [ ] verify portable catalog/materializer availability in package-consumer mode
+- [ ] preserve exact version and SHA-256 pins across roots and transitive dependencies
+- [ ] fail closed on missing artifacts, digest mismatch, conflicting versions, invalid materialization, or dependency projection failure
+- [ ] establish trusted-publisher admission before enabling in-process assembly materialization
 
-## Phase 2 — Repository-backed Experiences
+## Phase 2 — Composition to canonical execution
 
-- [ ] resolve immutable MicroBundle artifact addresses
-- [ ] consume published Experience manifests through a host-neutral manifest contract
-- [ ] remove assumptions about AnyApp's compiled-in bundle catalog
-- [ ] verify artifact hashes before use
-- [ ] make repository failures observable
+- [ ] compose the manifest-selected closure through FSM_COS
+- [ ] prove the expected `RuntimeAssembly` and associated Experience identity
+- [ ] locate or implement the canonical execution owner in the correct shared layer
+- [ ] define start, progression, stop, status, failure, cancellation, shutdown, and resource lifetime
+- [ ] prove the exact composition returned by FSM_COS is the composition advanced by the execution owner
+- [ ] do not treat FSM_COS registry selection metadata as execution
+- [ ] replace the private WebApp heartbeat only after the canonical path and lifecycle tests pass
 
-## Phase 3 — Semantic presentation
+## Phase 3 — Browser host and observable results
+
+- [ ] translate browser input into validated application-level requests
+- [ ] expose lifecycle/status/results from the canonical execution owner
+- [ ] render owner-reported state without WebApp advancing semantic state
+- [ ] add browser-level end-to-end coverage for the manifest-to-visible-result journey
+- [ ] test malformed/forged requests, oversized messages, origin validation, session expiry/replay, disconnect, cancellation, and shutdown
+- [ ] keep local/test emulators clearly identified and unavailable in Production
+
+## Phase 4 — Semantic presentation and WebPage consumption
 
 - [ ] consume GUI semantic representation where appropriate
 - [ ] keep browser rendering outside GUI Core
 - [ ] establish semantic observer/view concepts
-- [ ] introduce progressive detail where evidence supports it
-- [ ] preserve deterministic Experience identity
+- [ ] preserve deterministic Experience identity across host manifestations
+- [ ] let WebPage consume the reusable WebApp host contract rather than dictate WebApp architecture
 
-## Phase 4 — XR
+## Phase 5 — XR
 
 - [ ] capability discovery
 - [ ] user-initiated immersive entry
 - [ ] semantic observer mapping
 - [ ] spatial interaction events
-- [ ] browser/desktop synchronization
+- [ ] browser/desktop synchronization only where an Experience requires a companion
 - [ ] test against actual target hardware
 
-## Phase 5 — Forge and authored webpages
+## Phase 6 — Forge and authored webpages
 
-WebApp is the browser manifestation and presentation surface. It must be able to consume a page/Experience artifact produced by Workshop authoring; authoring should not be faked by adding more fixed branches to `Home.razor` or `WebAppExperienceRuntime`.
+WebApp is the browser host and presentation surface. It should consume page/Experience artifacts produced by Workshop authoring; authoring must not be faked by adding more fixed branches to `Home.razor` or `WebAppExperienceRuntime`.
 
-- define the page artifact contract using canonical Workshop APIs
+- define page/Experience artifacts through canonical Workshop contracts
 - let WebPage/Workshop authoring create and configure a manifest-backed page
-- compose its declared capabilities through FSM_COS
-- preview the resulting Experience through WebApp's existing browser presentation path
-- discover and inspect published Experiences
-- publish only after artifact identity, authorization, and repository boundaries are proven
-- optionally launch/connect to desktop AnyApp where an Experience explicitly declares that companion capability; this must not be required for WebApp's own FSM_COS execution
+- compose declared capabilities through FSM_COS
+- execute through the canonical owner
+- preview and inspect the resulting Experience through WebApp
+- publish only after artifact identity, trusted publisher authorization, and repository boundaries are proven
 
-Authoring and publication must follow stable artifact and manifest boundaries; the current fixed landing Experience is a foundation, not a general page builder.
+## Pages destination
+
+The intended visitor destination is **Web Host Operations Gateway**: an evidence-led visit through the actual HTTP host boundary, deterministic local/test emulation, verified artifact route, composition/execution distinction, and exact source/CI evidence. The current Pages portal is static and must not be represented as the live ASP.NET runtime. The Pages workflow's automatic deployment path must be explicitly gated before editing its trigger paths or site content.
 
 ## Non-goals
 
-The WebApp is not intended to:
-
-- become the desktop runtime
-- duplicate FSM_COS
-- become a general code execution service
-- require Unity
-- make WebXR mandatory
-- make AnyApp mandatory
-- treat browser state as immutable Experience state
+WebApp is not intended to:
+- become the desktop runtime;
+- duplicate FSM_COS or FSM_Execution;
+- become a general-purpose code execution service;
+- require Unity or make WebXR mandatory;
+- require desktop AnyApp for ordinary web-hosted Experiences;
+- treat browser state as immutable Experience state;
+- treat a composed or selected runtime as a running Experience.
