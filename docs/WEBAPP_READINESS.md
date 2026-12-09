@@ -3,8 +3,8 @@
 **Readiness review date: 2026-12-09. Release state: not release-ready.** No percentage is carried forward: the former 55% estimate and its evidence snapshot were dated October 2026 and are not a defensible current estimate. This ledger distinguishes source/build evidence from architectural completion and public deployment.
 
 **Branch policy:** active work on `development`; `master` remains the published immutable state.  
-**Latest verified source checkpoint before this documentation refresh:** `fd20f67b4db8ed88b334aa64bf3a04f9d81b41ba`.  
-**Exact-head CI:** [Build #48012754316](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/48012754316) passed; [Sith Policy #48012754171](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/48012754171) passed. These runs validate that source checkpoint, not the documentation commits that follow.  
+**Latest verified WebApp documentation checkpoint:** `92eace7fa0335dd93deb55f90a352b244af90e7c`.  
+**Exact-head CI:** [Build #48216466407](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/48216466407) passed; [Sith Policy #48216466534](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/48216466534) passed. These validate that exact WebApp documentation checkpoint.  
 **Release, package publication, merge, and Pages deployment:** not authorized.
 
 ## Verified WebApp capabilities
@@ -25,6 +25,8 @@ The shared development stack has progressed beyond the October audit:
 
 - **Experiences** publishes a schema-v1 host-independent manifest with Experience identity, portable artifact roots (ontology + exact version + SHA-256), and semantic capability requirements.
 - **MicroBundleRepository** has portable identity resolution, repository-local storage bindings, immutable artifact bytes with SHA-256 verification, and a portable REST catalog/materializer path.
+- **Latest Repository optimization (2026-12-09):** candidate `692515f` adds `ResolveArtifactAsync(identity)`, returning the durable identity binding and the hash-validated artifact from one resolution operation. The two-artifact closure regression now expects four REST requests rather than six. Repository reports Build/Test [#48236832958](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48236832958), Package verification [#48236833174](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48236833174), and Pages artifact validation [#48236833549](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48236833549) passed; package publication and Pages deployment were skipped. This reduces duplicate payload transfer without weakening SHA-256 verification or changing portable identity semantics.
+- **Remaining Repository limitation:** platform-local slot assignments are still individually durable, not one batch transaction. Cancellation or storage failure during allocation may leave unused stable slots reserved, although no partial catalog generation is published or activated.
 - **FSM_COS** composes MicroBundles into `RuntimeAssembly` and now offers `RuntimeExperienceHost` / `RuntimeExperienceRegistry` to retain compositions and select a runtime ID.
 - **Important boundary:** FSM_COS documents that this registry is metadata only. It does not start, advance, schedule, stop, unload, or dispose MicroBundles.
 - **Important security boundary:** the assembly materializer loads managed code in-process and must be restricted to trusted publishers. A valid content hash proves integrity, not publisher authorization, code safety, or sandboxing.
@@ -42,6 +44,7 @@ See [Experience Execution Boundary Audit](EXPERIENCE_EXECUTION_BOUNDARY_AUDIT.md
 - [ ] Agree and implement a supported package boundary for the portable catalog/materializer; it is currently compiled only in repository-source mode and is not referenced by WebApp. Do not invent or publish a package version to close this gap.
 - [ ] Preserve exact version and SHA-256 pins across roots and transitive dependencies; fail closed on missing, conflicting, or mismatched identities.
 - [ ] Define trusted-publisher admission and host configuration before allowing in-process assembly materialization.
+- [ ] Consider a batch slot-allocation transaction or explicit reservation/reconciliation contract; current per-slot durable writes can leave unused reservations after cancellation or storage failure, even though partial catalog publication is prevented.
 
 ### 2. Composition and execution ownership
 
@@ -77,4 +80,4 @@ Before editing `docs/site/**` or the Pages workflow, resolve the automatic deplo
 
 ## Authorization
 
-No package publication, release, merge, Pages deployment, branch deletion, or `master` modification is authorized by this document. Continue implementation and validation on `development`; treat a passing build as build evidence, not as publication or runtime proof.
+No package publication, release, merge, Pages deployment, branch deletion, or `master` modification is authorized by this document. Continue implementation and validation on `development`; treat a passing build as build evidence, not publication or runtime proof.
