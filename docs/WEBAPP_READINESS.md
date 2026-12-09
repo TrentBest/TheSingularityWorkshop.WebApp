@@ -1,10 +1,10 @@
 # WebApp Engineering Readiness
 
-**Release state: not release-ready.** No percentage is carried forward: the former 55% estimate and its evidence snapshot were dated October 2026 and are not a defensible current estimate. This ledger distinguishes source/build evidence from architectural completion and public deployment.
+**Readiness review date: 2026-12-09. Release state: not release-ready.** No percentage is carried forward: the former 55% estimate and its evidence snapshot were dated October 2026 and are not a defensible current estimate. This ledger distinguishes source/build evidence from architectural completion and public deployment.
 
 **Branch policy:** active work on `development`; `master` remains the published immutable state.  
-**Latest verified source checkpoint before this documentation refresh:** `f26a1699be31a52d299b5ac850170aa0ff34214d`.  
-**Latest recorded CI at that checkpoint:** [Build #47619865291](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/47619865291) passed; [Sith Policy #47619865203](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/47619865203) passed. These runs validate that source checkpoint, not this subsequent documentation commit.  
+**Latest verified source checkpoint before this documentation refresh:** `fd20f67b4db8ed88b334aa64bf3a04f9d81b41ba`.  
+**Exact-head CI:** [Build #48012754316](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/48012754316) passed; [Sith Policy #48012754171](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/48012754171) passed. These runs validate that source checkpoint, not the documentation commits that follow.  
 **Release, package publication, merge, and Pages deployment:** not authorized.
 
 ## Verified WebApp capabilities
@@ -28,7 +28,7 @@ The shared development stack has progressed beyond the October audit:
 - **FSM_COS** composes MicroBundles into `RuntimeAssembly` and now offers `RuntimeExperienceHost` / `RuntimeExperienceRegistry` to retain compositions and select a runtime ID.
 - **Important boundary:** FSM_COS documents that this registry is metadata only. It does not start, advance, schedule, stop, unload, or dispose MicroBundles.
 - **Important security boundary:** the assembly materializer loads managed code in-process and must be restricted to trusted publishers. A valid content hash proves integrity, not publisher authorization, code safety, or sandboxing.
-- The portable repository catalog/materializer inspected for this audit is conditionally compiled under `WORKSHOP_USE_REPOSITORY_SOURCES`; WebApp must verify package-consumer availability before relying on it outside repository-source builds.
+- The portable repository catalog/materializer is source-only today: both portable types are excluded from the ordinary package build by `#if WORKSHOP_USE_REPOSITORY_SOURCES`. The adapter project's package mode references FSM_COS `0.1.0-alpha.6` and MicroBundleDomain `1.0.1`; WebApp references FSM_COS `0.1.0-alpha.7` and MicroBundleDomain `1.0.1`, and does not reference the adapter project/package in either mode. This is a confirmed dependency gap, not merely an unverified package test.
 - The inspected FSM_Execution development source did not expose a typed `RuntimeAssembly` adapter. FSM_COS documentation likewise says its direct adapter is not implemented. A canonical Experience execution owner integrated with the composed assembly is therefore still not established for WebApp.
 
 See [Experience Execution Boundary Audit](EXPERIENCE_EXECUTION_BOUNDARY_AUDIT.md) for exact source-backed contract details and migration gates.
@@ -39,7 +39,7 @@ See [Experience Execution Boundary Audit](EXPERIENCE_EXECUTION_BOUNDARY_AUDIT.md
 
 - [ ] Consume the canonical Experiences schema-v1 manifest; do not create a WebApp-specific identity schema.
 - [ ] Map portable ontology identity through the repository's explicit identity binding. Keep portable ontology, repository-local storage ID, platform slot, and Domain runtime ID distinct.
-- [ ] Verify portable catalog/materializer availability in package-consumer mode, not only source-integration mode.
+- [ ] Agree and implement a supported package boundary for the portable catalog/materializer; it is currently compiled only in repository-source mode and is not referenced by WebApp. Do not invent or publish a package version to close this gap.
 - [ ] Preserve exact version and SHA-256 pins across roots and transitive dependencies; fail closed on missing, conflicting, or mismatched identities.
 - [ ] Define trusted-publisher admission and host configuration before allowing in-process assembly materialization.
 
