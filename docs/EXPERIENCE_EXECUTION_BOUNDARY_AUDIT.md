@@ -1,7 +1,7 @@
 # Experience Execution Boundary Audit
 
 **Branch reviewed:** `development`  
-**Review date:** 2026-12-08  
+**Review date:** 2026-12-09  
 **Scope:** WebApp, Experiences manifest contract, FSM_COS composition/registry, and MicroBundleRepository artifact resolution/materialization. This is a source audit, not proof of end-to-end WebApp execution.
 
 ## Finding
@@ -44,7 +44,13 @@ The portable catalog:
 - validates the complete portable dependency projection before publishing the catalog generation;
 - allocates platform-local slots and records explicit slot-to-Domain-ID bindings.
 
-This is a real shared artifact bridge, not a WebApp-local invention. However, the inspected portable implementation is conditionally compiled for repository-source mode; WebApp must verify the exact package-consumer availability and dependency versions before relying on it in a production package graph.
+This is a real shared artifact bridge, not a WebApp-local invention, but its current availability is narrower than a package consumer can use:
+
+- `RestPortableMicroBundleCatalog.cs` and `IPortableMicroBundleArtifactMaterializer.cs` are both enclosed in `#if WORKSHOP_USE_REPOSITORY_SOURCES`.
+- The adapter project defines that symbol only when `WorkshopUseRepositorySources=true`. Its ordinary package-consumer graph references FSM_COS `0.1.0-alpha.6` and MicroBundleDomain `1.0.1`; it does not compile the portable catalog/materializer types in that mode.
+- WebApp's current project file references FSM_COS `0.1.0-alpha.7` and MicroBundleDomain `1.0.1`, but has no MicroBundleRepository.FSM_COS package or project reference in either build mode.
+
+**Verified conclusion:** the portable catalog is currently a repository-source integration path, not a consumable published package contract, and WebApp does not yet reference it even in source mode. Do not describe the manifest-to-artifact path as integrated into WebApp. The next dependency decision belongs at the MicroBundleRepository/FSM_COS package boundary; no package version should be fabricated or published to bridge it.
 
 **Security qualification:** `AssemblyMicroBundleArtifactMaterializer` loads managed assembly code in-process. Its own remarks state that it must be restricted to trusted publishers. A matching SHA-256 proves byte integrity, not publisher authorization, code safety, or sandboxing. Never accept arbitrary browser-selected assembly bytes or treat hash verification as a security sandbox.
 
@@ -90,7 +96,7 @@ Existing HTTP integration tests prove the actual ASP.NET host, health/echo/cooki
 | Gate | Evidence required | Current status |
 |---|---|---|
 | Canonical Experience identity | Consume schema-v1 manifest and preserve portable identity | **Shared schema exists; WebApp integration not proven** |
-| Verified artifact closure | Repository resolve/download/hash verification and portable materialization | **Shared source path exists; WebApp/package-mode integration not proven** |
+| Verified artifact closure | Repository resolve/download/hash verification and portable materialization | **Source-only adapter exists; absent from ordinary package graph and not referenced by WebApp** |
 | Trusted publisher policy | Explicit admission/configuration for in-process assembly execution | **Not established by this audit** |
 | FSM_COS composition | Requested closure yields expected `RuntimeAssembly` | **WebApp still uses local Moniker composition** |
 | Canonical execution owner | Same assembly is started/advanced/stopped with observable lifecycle | **Not established for WebApp** |
