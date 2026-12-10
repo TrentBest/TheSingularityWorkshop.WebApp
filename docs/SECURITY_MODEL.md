@@ -15,6 +15,10 @@ Never treat a display name or URL alone as sufficient artifact identity. Resolve
 
 **A digest is integrity evidence, not trust.** Matching bytes do not prove who published them, whether their code is safe, or whether execution is sandboxed.
 
+## ASP.NET Core servicing baseline
+
+The WebApp test project previously resolved `Microsoft.Extensions.Validation 10.0.15`, which the dependency audit identified under high-severity advisory [GHSA-rqwp-67g9-2w53](https://github.com/advisories/GHSA-rqwp-67g9-2w53) (CVE-2026-136568, validation-error accumulation denial of service). The test host dependency has been updated to `Microsoft.AspNetCore.Mvc.Testing 10.0.16` in [`23e0aa0`](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/commit/23e0aa080cf3d54811fb863ede75c28b9ca52ded). Exact-head audit is still required; future deployments must run the patched .NET 10.0.16 runtime or later, not rely on an SDK-only update.
+
 ## Materialization and code execution
 
 The shared assembly materializer loads managed .NET code in-process and requires trusted publishers. Before WebApp enables this path, the host must define an explicit publisher trust/admission policy and ensure only approved artifacts can reach materialization. Do not accept arbitrary browser-selected assembly bytes, dynamically load user uploads, or describe hash verification as a sandbox.
