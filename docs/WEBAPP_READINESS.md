@@ -3,11 +3,13 @@
 **Readiness review date: 2026-12-09. Release state: not release-ready.** No percentage is carried forward: the former 55% estimate and its evidence snapshot were dated October 2026 and are not a defensible current estimate. This ledger distinguishes source/build evidence from architectural completion and public deployment.
 
 **Branch policy:** active work on `development`; `master` remains the published immutable state.  
-**Latest verified WebApp documentation checkpoint:** `92eace7fa0335dd93deb55f90a352b244af90e7c`.  
-**Exact-head CI:** [Build #48216466407](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/48216466407) passed; [Sith Policy #48216466534](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/48216466534) passed. These validate that exact WebApp documentation checkpoint.  
+**Latest fully green WebApp checkpoint:** `92eace7fa0335dd93deb55f90a352b244af90e7c` ([Build #48216466407](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/48216466407), [Sith Policy #48216466534](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/48216466534)).  
+**Current development candidate:** `23e0aa080cf3d54811fb863ede75c28b9ca52ded`; exact-head CI has not yet appeared in the workflow-run lookup. The preceding candidate's Build #48476310553 failed its dependency audit on transitive `Microsoft.Extensions.Validation 10.0.15` (GHSA-rqwp-67g9-2w53); Sith Policy #48476310587 passed. The test host dependency has now been raised to patched `Microsoft.AspNetCore.Mvc.Testing 10.0.16`; current candidate must pass exact-head build/audit and Sith before being marked green.  
 **Release, package publication, merge, and Pages deployment:** not authorized.
 
 ## Verified WebApp capabilities
+
+- **Security dependency correction in progress:** Build #48476310553 exposed the high-severity ASP.NET Core validation DoS advisory [GHSA-rqwp-67g9-2w53](https://github.com/advisories/GHSA-rqwp-67g9-2w53) through transitive `Microsoft.Extensions.Validation 10.0.15` in the test project. `Microsoft.AspNetCore.Mvc.Testing` is now pinned to `10.0.16` in commit [`23e0aa0`](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/commit/23e0aa080cf3d54811fb863ede75c28b9ca52ded). Microsoft identifies .NET 10.0.16 as the patched servicing release; ensure any future deployed host runtime is also 10.0.16 or later. Exact-head verification remains pending.
 
 - .NET 10 ASP.NET Core Razor Components host with Interactive Server rendering.
 - Real-host HTTP integration tests through `WebApplicationFactory<Program>`.
