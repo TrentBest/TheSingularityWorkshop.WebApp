@@ -62,6 +62,8 @@ Its artifact object copies bytes and verifies SHA-256. The portable REST catalog
 
 The inspected portable catalog/materializer path is conditionally compiled under `WORKSHOP_USE_REPOSITORY_SOURCES`. WebApp must verify that the required contracts are available in the package-consumer dependency graph before depending on them as a released integration.
 
+FSM_COS `development` now exposes batch slot reservation through `PlatformMicroBundleSlotIndex.ResolveOrAssignMany`, which validates the entire ontology set before mutation and persists new assignments in one revision. Exact-head source-integration/public-package compatibility workflow [#48461398039](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/actions/runs/48461398039) passed; publication was skipped. The Repository portable catalog still uses the single-item API, so adapter adoption and Repository-owned tests remain pending. Do not imply that the capability has already eliminated the current per-slot reservation caveat or that catalog-generation activation is transactional.
+
 **Security:** the assembly materializer loads managed code in-process and is explicitly intended only for trusted publishers. Hash verification establishes byte integrity; it does not establish publisher authorization, code safety, or sandboxing. WebApp must not accept arbitrary browser-selected assembly bytes or represent a matching digest as a sandbox.
 
 ### FSM_COS
