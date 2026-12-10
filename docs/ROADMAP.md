@@ -18,6 +18,8 @@
 - [ ] preserve the distinction between portable ontology, repository-local storage ID, platform slot, and Domain runtime ID
 - [ ] verify portable catalog/materializer availability in package-consumer mode
 - [ ] preserve exact version and SHA-256 pins across roots and transitive dependencies
+- [ ] adopt FSM_COS `PlatformMicroBundleSlotIndex.ResolveOrAssignMany` in Repository after complete closure validation; prove one-revision batch persistence and no mutation on invalid closure
+- [ ] keep batch slot reservation distinct from atomic catalog-generation activation
 - [ ] fail closed on missing artifacts, digest mismatch, conflicting versions, invalid materialization, or dependency projection failure
 - [ ] establish trusted-publisher admission before enabling in-process assembly materialization
 
