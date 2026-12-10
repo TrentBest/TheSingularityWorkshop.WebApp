@@ -56,6 +56,8 @@ MicroBundleRepository now provides:
 
 The inspected `RestPortableMicroBundleCatalog` stages the full portable dependency closure, requires digest pins on roots and transitive dependencies, validates materialized identity and dependency projection, then publishes the catalog generation. The inspected portable path is guarded by `WORKSHOP_USE_REPOSITORY_SOURCES`; WebApp must verify that the required contract is available in the package-consumer build graph before relying on it.
 
+**Slot allocation status (2026-12-10):** FSM_COS now provides the batch `PlatformMicroBundleSlotIndex.ResolveOrAssignMany` API, validated by exact-head workflow [#48461398039](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/actions/runs/48461398039). The API validates the complete ontology set before mutation and persists new assignments in one revision. Repository has not yet adopted it: its portable catalog still uses the single-item API, so the prior unused-reservation caveat remains until Repository-owned adoption and tests land. This is separate from atomic catalog-generation activation.
+
 The assembly materializer loads managed code in-process. Its own contract requires trusted publishers. SHA-256 is integrity evidence, not publisher authorization, code safety, or sandboxing. Do not accept arbitrary browser-selected assembly bytes or claim that hash verification makes code safe.
 
 ## Current implementation slice
