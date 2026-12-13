@@ -187,10 +187,12 @@ public sealed class WebAppCompositionTests
         experience.RequestEnter();
 
         Assert.True(experience.EnterRequested);
-        Assert.True(SpinWait.SpinUntil(() => experience.Actors[0].Active, TimeSpan.FromSeconds(1)));
+        // Root activation and population accounting are separate heartbeat updates.
+        // Wait for the complete observable invariant rather than sampling between them.
+        Assert.True(SpinWait.SpinUntil(
+            () => experience.Actors[0].Active && experience.Population >= 1,
+            TimeSpan.FromSeconds(1)));
         Assert.True(experience.Actors[0].IsRoot);
-        // The background FSM heartbeat may already have advanced reproduction by the time
-        // the root-activation spin wait completes; assert the invariant, not a timing snapshot.
         Assert.InRange(experience.Population, 1, experience.Actors.Count);
     }
 }
