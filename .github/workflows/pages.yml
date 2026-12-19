@@ -22,27 +22,75 @@ concurrency:
 
 jobs:
   verify:
-    name: Verify WebApp and Pages artifact
+    name: Verify WebApp source graph and Pages artifact
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
+      - name: Check out WebApp source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: WebApp
+
+      - name: Check out FSM_REST source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: TrentBest/TheSingularityWorkshop.FSM_REST
+          ref: development
+          path: TheSingularityWorkshop.FSM_REST
+
+      - name: Check out FSM_API source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: TrentBest/FSM_API
+          ref: development
+          path: FSM_API
+
+      - name: Check out FSM_UserIO source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: TrentBest/FSM_UserIO
+          ref: development
+          path: FSM_UserIO
+
+      - name: Check out MicroBundleDomain source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: TrentBest/TheSingularityWorkshop.MicroBundleDomain
+          ref: development
+          path: TheSingularityWorkshop.MicroBundleDomain
+
+      - name: Check out FSM_COS source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: TrentBest/TheSingularityWorkshop.FSM_COS
+          ref: development
+          path: TheSingularityWorkshop.FSM_COS
+
+      - name: Check out GUI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: TrentBest/TheSingularityWorkshop.GUI
+          ref: development
+          path: TheSingularityWorkshop.GUI
 
       - name: Install .NET 10
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6
         with:
           dotnet-version: 10.0.x
 
-      - name: Restore solution
-        run: dotnet restore TheSingularityWorkshop.WebApp.sln
+      - name: Restore source graph
+        working-directory: WebApp
+        run: dotnet restore TheSingularityWorkshop.WebApp.sln -p:WorkshopUseRepositorySources=true
 
-      - name: Build solution
-        run: dotnet build TheSingularityWorkshop.WebApp.sln --configuration Release --no-restore
+      - name: Build source graph
+        working-directory: WebApp
+        run: dotnet build TheSingularityWorkshop.WebApp.sln --configuration Release --no-restore -p:WorkshopUseRepositorySources=true
 
-      - name: Test solution
-        run: dotnet test TheSingularityWorkshop.WebApp.sln --configuration Release --no-build --logger "console;verbosity=normal"
+      - name: Test source graph
+        working-directory: WebApp
+        run: dotnet test tests/TheSingularityWorkshop.WebApp.Tests/TheSingularityWorkshop.WebApp.Tests.csproj --configuration Release -p:WorkshopUseRepositorySources=true --logger "console;verbosity=normal"
 
       - name: Verify static Pages entry point
+        working-directory: WebApp
         run: |
           test -s docs/site/index.html
           grep -q 'AnyApp' docs/site/index.html
@@ -51,7 +99,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: docs/site
+          path: WebApp/docs/site
 
   sith-publication-gate:
     name: Require the canonical development/master branch pair

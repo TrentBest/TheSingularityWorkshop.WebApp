@@ -85,3 +85,8 @@ Before editing `docs/site/**` or the Pages workflow, resolve the automatic deplo
 ## Authorization
 
 No package publication, release, merge, Pages deployment, branch deletion, or `master` modification is authorized by this document. Continue implementation and validation on `development`; treat a passing build as build evidence, not publication or runtime proof.
+
+
+## Exact-source Pages validation
+
+The Pages workflow checks out the current WebApp development source together with the same development sibling graph used by the source-integration build: FSM_REST, FSM_API, FSM_UserIO, MicroBundleDomain, FSM_COS, and GUI. It restores, builds, and tests with `WorkshopUseRepositorySources=true` before uploading `docs/site`. This is intentional: development must not require publishing an unpublished sibling NuGet prerelease merely to render its preview. The canonical branch-pair gate still controls deployment; pull requests remain artifact-only.
