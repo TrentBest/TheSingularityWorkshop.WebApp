@@ -72,6 +72,13 @@ jobs:
           ref: development
           path: TheSingularityWorkshop.GUI
 
+      - name: Check out canonical Experiences manifest source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Experiences
+          ref: development
+          path: _dependencies/Experiences
+
       - name: Install .NET 10
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6
         with:
@@ -89,12 +96,21 @@ jobs:
         working-directory: WebApp
         run: dotnet test tests/TheSingularityWorkshop.WebApp.Tests/TheSingularityWorkshop.WebApp.Tests.csproj --configuration Release -p:WorkshopUseRepositorySources=true --logger "console;verbosity=normal"
 
-      - name: Verify static Pages entry point
+      - name: Stage the canonical Experience manifest example
+        run: |
+          cp _dependencies/Experiences/docs/contracts/experience-manifest.example.json WebApp/docs/site/experience-manifest.json
+          python3 -m json.tool WebApp/docs/site/experience-manifest.json > /dev/null
+
+      - name: Verify static Pages entry point and manifest reader
         working-directory: WebApp
         run: |
           test -s docs/site/index.html
+          test -s docs/site/experience-manifest.json
+          test -s docs/site/experience-manifest.js
+          node --check docs/site/experience-manifest.js
           grep -q 'AnyApp' docs/site/index.html
           grep -q 'transitional' docs/site/index.html
+          grep -q 'experience-manifest.json' docs/site/experience-manifest.js
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

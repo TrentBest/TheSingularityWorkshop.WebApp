@@ -90,3 +90,8 @@ No package publication, release, merge, Pages deployment, branch deletion, or `m
 ## Exact-source Pages validation
 
 The Pages workflow checks out the current WebApp development source together with the same development sibling graph used by the source-integration build: FSM_REST, FSM_API, FSM_UserIO, MicroBundleDomain, FSM_COS, and GUI. It restores, builds, and tests with `WorkshopUseRepositorySources=true` before uploading `docs/site`. This is intentional: development must not require publishing an unpublished sibling NuGet prerelease merely to render its preview. The canonical branch-pair gate still controls deployment; pull requests remain artifact-only.
+
+
+## Browser-side canonical manifest preview
+
+The Pages build checks out the Experiences development source and stages its canonical `docs/contracts/experience-manifest.example.json` as `docs/site/experience-manifest.json`. The browser's `experience-manifest.js` fetches that document, checks the schema-v1 structural fields, and displays the Experience identity, immutable artifact roots, and semantic requirements using text-only DOM output. This is a read-only contract-inspection slice: the checked-in example is not a published/verified Experience, and this page does not resolve repository bytes, negotiate providers, compose FSM_COS, or activate FSM_Execution. The static page remains an honest transitional browser-host preview.
