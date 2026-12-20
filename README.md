@@ -54,7 +54,7 @@ The shared ecosystem now has an Experiences schema-v1 manifest and a MicroBundle
 
 ## Pages
 
-The current Pages destination is a static architecture portal, not the live ASP.NET host or a running Experience. The public route should be treated as unverified until a separately authorized deployment succeeds and the live route is checked. The current Pages workflow can deploy automatically on qualifying pushes to `development`; resolve that publication gate before changing `docs/site/**` or the workflow.
+The current Pages destination is a static architecture portal, not the live ASP.NET host or a running Experience. On Windows desktop browsers, it offers an optional AnyApp handoff only after AnyApp's published download/build metadata passes exact-source and checksum checks; mobile/tablet and non-Windows desktop clients receive no invitation. The invitation is dismissible and never gates the browser experience. AnyApp owns the actual executable download. A successful workflow deployment still does not prove the public route was browser-smoke-tested.
 
 ## Documentation
 
