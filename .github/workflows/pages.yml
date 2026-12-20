@@ -5,11 +5,19 @@ on:
     branches: [development]
     paths:
       - "docs/site/**"
+      - "Components/App.razor"
+      - "wwwroot/app.css"
+      - "wwwroot/anyapp-offer.js"
+      - "scripts/test-anyapp-offer.mjs"
       - ".github/workflows/pages.yml"
   pull_request:
     branches: [development]
     paths:
       - "docs/site/**"
+      - "Components/App.razor"
+      - "wwwroot/app.css"
+      - "wwwroot/anyapp-offer.js"
+      - "scripts/test-anyapp-offer.mjs"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
