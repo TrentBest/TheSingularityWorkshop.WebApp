@@ -38,7 +38,7 @@
 <body>
 <header><div class="wrap">
   <div class="brand">THE SINGULARITY WORKSHOP <b>/ WEBAPP</b></div>
-  <nav aria-label="Primary"><a href="#role">Role</a><a href="#architecture">Architecture</a><a href="#manifest">Manifest</a><a href="#reality">Implementation status</a><a href="https://github.com/TrentBest/TheSingularityWorkshop.WebApp">Source repository ↗</a></nav>
+  <nav aria-label="Primary"><a href="#role">Role</a><a href="#architecture">Architecture</a><a href="#manifest">Manifest</a><a href="#minekeeper">Mine Keeper boundary</a><a href="#reality">Implementation status</a><a href="https://github.com/TrentBest/TheSingularityWorkshop.WebApp">Source repository ↗</a></nav>
 </div></header>
 <main class="wrap">
   <section class="hero">
@@ -66,20 +66,29 @@
     </div>
   </section>
   <section id="architecture">
-    <p class="eyebrow">02 / Intended request path</p><h2>Composition, not imitation.</h2>
-    <div class="flow" aria-label="Browser input flows through WebApp, AnyApp, FSM_COS, FSM_API and observable results">
-      <div class="step">Browser<br>input</div><span class="arrow">→</span><div class="step">WebApp<br>adapter</div><span class="arrow">→</span><div class="step">AnyApp<br>intent</div><span class="arrow">→</span><div class="step">FSM_COS<br>composition</div><span class="arrow">→</span><div class="step">FSM_API<br>progression</div><span class="arrow">→</span><div class="step">Observable<br>result</div>
+    <p class="eyebrow">02 / Shared host pipeline</p><h2>One composition path. Five manifestations.</h2>
+    <div class="flow" aria-label="Manifest flows through verified artifacts, FSM_COS composition, FSM_Execution lifecycle and host presentation">
+      <div class="step">Experience<br>manifest</div><span class="arrow">→</span><div class="step">Verified<br>artifacts</div><span class="arrow">→</span><div class="step">FSM_COS<br>RuntimeAssembly</div><span class="arrow">→</span><div class="step">FSM_Execution<br>typed handoff</div><span class="arrow">→</span><div class="step">AnyApp · WebApp<br>MyVR · ServerApp · ConsoleApp</div>
     </div>
-    <p class="muted">The diagram describes the intended architectural boundary, not a claim that the complete end-to-end path is already proven. The repository documentation distinguishes implemented source from target integration.</p>
+    <p class="muted">This is the shared target, not a claim of completed execution. FSM_COS composition currently produces a RuntimeAssembly; the typed RuntimeAssembly → FSM_Execution execution contract remains open in <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_Execution/issues/23">FSM_Execution #23 ↗</a>. Hosts present and provide environment-specific capabilities; they do not create competing executors.</p>
   </section>
   <section id="manifest">
     <p class="eyebrow">03 / Shared Experience contract</p><h2>One manifest. Different manifestations.</h2>
     <p class="muted">This panel loads the canonical Experiences.Contracts schema-v1 example from the Experiences development source. It demonstrates browser-side reading of the shared identity, immutable artifact roots, and semantic requirements. It is a contract fixture—not a published Experience, verified artifact closure, or runtime activation.</p>
     <div class="card"><span class="tag">Loaded manifest · schema v1</span><pre id="experience-manifest-summary" aria-live="polite">Loading canonical Experience manifest…</pre></div>
   </section>
+  <section id="minekeeper">
+    <p class="eyebrow">03 / Domain integration specimen</p><h2>Mine Keeper: real rules, explicit authority.</h2>
+    <p class="muted">Mine Keeper is a useful cross-host proving ground because its C# game remains authoritative while Hermit proposes bounded actions. The domain and semantic dispatcher now have a source-backed proposal boundary; the WebApp session/transport adapter is still work to do.</p>
+    <div class="grid">
+      <article class="card"><span class="tag">Implemented · contract v1.0.0</span><h3>Redacted observation</h3><p class="muted">GitHackforFun.UserIO projects stable session/revision, board dimensions, counters, status and visible cells. Hidden and flagged cells do not reveal mine truth or adjacency.</p><a href="https://github.com/TrentBest/GitHackforFun/blob/development/src/GitHackforFun.UserIO/MinesweeperObservation.cs">Observation contract source ↗</a></article>
+      <article class="card"><span class="tag">Implemented · in-process</span><h3>Proposal dispatch</h3><p class="muted">Versioned reveal/flag/chord proposals pass participant authorization, revision/session checks, then the separate semantic-intent policy authorizer and existing C# dispatcher.</p><a href="https://github.com/TrentBest/GitHackforFun/blob/development/src/GitHackforFun.UserIO/MinesweeperParticipantActionDispatcher.cs">Proposal dispatcher source ↗</a></article>
+      <article class="card"><span class="tag">Host integration pending</span><h3>Session and transport</h3><p class="muted">The dispatcher is not a registry, HTTP API, persistence layer, or idempotency store. The host must bind trusted participants, deduplicate action IDs, own session lifetime, and return verified post-action observations.</p><a href="https://github.com/TrentBest/GitHackforFun/issues/8">GitHackforFun #8 ↗</a> · <a href="https://github.com/TrentBest/TheSingularityWorkshop.WebApp/issues/14">WebApp #14 ↗</a></article>
+    </div>
+  </section>
   <section id="reality">
-    <p class="eyebrow">03 / Honest status</p><h2>A proving ground, not a finished runtime.</h2>
-    <div class="status"><strong>Current development state:</strong> the gateway → Moniker → hub vertical slice is transitional. The current implementation still owns a private heartbeat and multiple FSM contexts; the target is to replace that duplicate lifecycle with canonical AnyApp/FSM_COS behavior. This portal is a static architecture and documentation entry point, not the live WebApp runtime.</div>
+    <p class="eyebrow">04 / Honest status</p><h2>A proving ground, not a finished runtime.</h2>
+    <div class="status"><strong>Current development state:</strong> WebApp has a working ASP.NET Core host and a separate static Pages portal. The Pages manifest reader is a contract fixture, not repository artifact retrieval or runtime activation. Mine Keeper's observation and proposal dispatcher exist in GitHackforFun as in-process C# contracts, but WebApp does not yet expose a shared session registry or network transport. The canonical RuntimeAssembly → FSM_Execution handoff is also still upstream work. The transitional WebApp heartbeat is not the canonical Experience executor.</div>
     <div class="grid" style="margin-top:18px">
       <article class="card"><h3>Architecture</h3><p class="muted">Understand responsibilities, boundaries, and the intended request/result seam.</p><a href="https://github.com/TrentBest/TheSingularityWorkshop.WebApp/blob/development/docs/ARCHITECTURE.md">Read architecture ↗</a></article>
       <article class="card"><h3>Security model</h3><p class="muted">See how browser-originated requests are constrained and validated.</p><a href="https://github.com/TrentBest/TheSingularityWorkshop.WebApp/blob/development/docs/SECURITY_MODEL.md">Read security model ↗</a></article>
