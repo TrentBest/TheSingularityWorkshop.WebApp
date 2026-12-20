@@ -474,3 +474,38 @@ button, a { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
     *,*::before,*::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* Optional native desktop invitation; hidden unless Windows desktop and AnyApp metadata verify. */
+.anyapp-live-offer[hidden] { display: none !important; }
+.anyapp-live-offer {
+    position: fixed;
+    z-index: 200;
+    right: clamp(12px, 2vw, 28px);
+    bottom: clamp(12px, 2vw, 28px);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    max-width: min(560px, calc(100vw - 24px));
+    padding: 14px 16px;
+    border: 1px solid rgba(0,234,255,.55);
+    background: rgba(2,7,17,.94);
+    box-shadow: 0 12px 48px rgba(0,0,0,.5), 0 0 24px rgba(0,234,255,.09);
+    color: #f4f7f8;
+    backdrop-filter: blur(14px);
+    font-family: Consolas,"Courier New",monospace;
+}
+.anyapp-live-offer-copy { display: flex; flex: 1 1 auto; flex-direction: column; gap: 5px; }
+.anyapp-live-offer-copy strong { color: #00eaff; font-size: .67rem; letter-spacing: .12em; }
+.anyapp-live-offer-copy span { color: #aab8c4; font: .78rem/1.4 system-ui,sans-serif; }
+.anyapp-live-offer a { flex: 0 0 auto; padding: 9px 11px; border: 1px solid #00eaff; color: #e8fcff; text-decoration: none; font-size: .65rem; letter-spacing: .08em; }
+.anyapp-live-offer a:hover, .anyapp-live-offer a:focus-visible { background: #00eaff; color: #020711; }
+.anyapp-live-offer button { align-self: flex-start; border: 0; background: transparent; color: #9aa8b5; cursor: pointer; font-size: 1.25rem; line-height: 1; }
+.anyapp-live-offer button:focus-visible, .anyapp-live-offer a:focus-visible { outline: 2px solid #ffe04a; outline-offset: 3px; }
+@media (max-width: 560px) {
+    .anyapp-live-offer { left: 12px; right: 12px; bottom: 12px; flex-wrap: wrap; gap: 10px; }
+    .anyapp-live-offer-copy { flex-basis: calc(100% - 28px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .anyapp-live-offer, .anyapp-live-offer * { transition: none !important; animation: none !important; }
+}
