@@ -64,4 +64,25 @@ for (const [name, source, live] of [
   assert.equal(result.values.get("workshop.anyapp.desktop-offer.dismissed"), "1");
 }
 
-console.log("PASS: Pages and live invitations; Windows desktop gating, touch-first suppression, metadata verification, checksum, and session dismissal.");
+const [liveMarkup, siteMarkup, liveStyles] = await Promise.all([
+  readFile(new URL("../Components/App.razor", import.meta.url), "utf8"),
+  readFile(new URL("../docs/site/index.html", import.meta.url), "utf8"),
+  readFile(new URL("../wwwroot/app.css", import.meta.url), "utf8")
+]);
+for (const [name, markup, id] of [
+  ["live WebApp invitation", liveMarkup, "anyapp-live-desktop-offer"],
+  ["Pages invitation", siteMarkup, "anyapp-desktop-offer"]
+]) {
+  const start = markup.indexOf(`id="${id}"`);
+  assert.notEqual(start, -1, name + ": invitation landmark must exist");
+  const fragment = markup.slice(Math.max(0, markup.lastIndexOf("<aside", start)), markup.indexOf("</aside>", start) + 7);
+  assert.match(fragment, /<a\\b[^>]*href=/, name + ": native link must be keyboard-focusable");
+  assert.match(fragment, /<button\\b[^>]*type="button"/, name + ": dismissal must be a native keyboard-operable button");
+  assert.match(fragment, /aria-(label|labelledby)=/, name + ": invitation must have an accessible name");
+  assert.match(fragment, /aria-live="polite"|role="status"/, name + ": asynchronous appearance must be announced politely");
+}
+assert.match(liveStyles, /@media\\s*\\(prefers-reduced-motion:\\s*reduce\\)/, "live host must honor reduced motion");
+assert.match(liveStyles, /\\.anyapp-live-offer[^}]*animation:\\s*none/s, "live invitation must not animate for reduced-motion users");
+assert.match(siteMarkup, /@media\\s*\\(prefers-reduced-motion:\\s*reduce\\)/, "Pages invitation must honor reduced motion");
+
+console.log("PASS: Pages and live invitations; device gating, metadata verification, dismissal, keyboard semantics, and reduced-motion support.");
