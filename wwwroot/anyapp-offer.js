@@ -6,7 +6,9 @@
 
   const platform = navigator.userAgentData?.platform || navigator.platform || "";
   const mobile = navigator.userAgentData?.mobile ?? /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
-  if (mobile || !/Windows/i.test(platform)) return;
+  const touchFirst = navigator.maxTouchPoints > 0 &&
+    typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+  if (mobile || touchFirst || !/Windows/i.test(platform)) return;
 
   const dismissedKey = "workshop.anyapp.desktop-offer.dismissed";
   try { if (sessionStorage.getItem(dismissedKey) === "1") return; } catch { /* best effort */ }
