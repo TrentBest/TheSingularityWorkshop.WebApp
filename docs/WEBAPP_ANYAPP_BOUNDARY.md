@@ -112,3 +112,15 @@ This preserves the browser as an independent distribution surface and the deskto
 The optional bridge can eventually carry carefully defined Experience events, telemetry, viewport/capability observations, and synchronization state. None of these features may become a prerequisite for WebApp's ordinary manifest-driven execution.
 
 It should remain deliberately smaller than the runtime itself.
+
+
+## Desktop invitation (WebApp Pages)
+
+The static Pages portal may offer a handoff to the Windows AnyApp host, but the invitation is subordinate to the browser experience:
+
+- WebApp detects a Windows desktop using User-Agent Client Hints where available and conservative platform/user-agent fallback signals. Device detection is advisory, not an identity or security boundary.
+- Mobile/tablet and non-Windows desktop clients receive no AnyApp invitation; the current distributable is Windows x64 only.
+- Before rendering the invitation, the portal fetches AnyApp's published `download.json` and `build.json` over CORS and requires the expected schema, development distribution, exact matching source SHA, Windows executable path, SHA-256, positive byte count, and GitHub Actions run provenance. Missing, stale, invalid, or inaccessible metadata suppresses the invitation entirely.
+- The CTA opens AnyApp's own Pages gateway. AnyApp remains responsible for the final download decision and its own metadata verification; WebApp never constructs an executable URL or downloads the binary itself.
+- Dismissal is session-local. The invitation does not redirect, gate, or alter the active browser Experience. If browser storage is unavailable, dismissal still hides the invitation for the current view.
+- This is a static Pages invitation, not an in-app protocol launch or proof that AnyApp is installed. The optional `anyapp://` launch and loopback bridge remain separate, explicitly user-initiated capabilities.
