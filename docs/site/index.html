@@ -27,6 +27,10 @@
     .status{border-left:3px solid var(--gold);padding:14px 18px;background:#211f25;color:var(--muted);border-radius:0 12px 12px 0}
     footer{border-top:1px solid var(--line);margin-top:54px;padding:28px 0;color:var(--muted);font-size:.85rem}
     .card pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font:13px/1.6 ui-monospace,monospace}
+    .anyapp-offer{display:none;margin:0 auto 28px;padding:18px 20px;border:1px solid #4b7180;border-radius:16px;background:linear-gradient(120deg,#142638,#1b2030);align-items:center;justify-content:space-between;gap:18px}
+    .anyapp-offer[data-state="ready"]{display:flex}.anyapp-offer h2{font-size:1.12rem;margin:0 0 4px}.anyapp-offer p{margin:0;color:var(--muted);font-size:.9rem}.anyapp-offer a{display:inline-block;flex:0 0 auto;padding:10px 14px;border:1px solid var(--cyan);border-radius:9px;text-decoration:none;font-weight:700}.anyapp-offer button{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:8px}.anyapp-offer button:focus-visible,.anyapp-offer a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+    @media(max-width:760px){.anyapp-offer{flex-wrap:wrap}.anyapp-offer a{width:100%;text-align:center}}
+    @media(prefers-reduced-motion:reduce){.anyapp-offer{scroll-behavior:auto}}
     @media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:55px}.orbit{max-width:420px;width:100%;margin:auto}.grid{grid-template-columns:1fr}.wrap{width:min(100% - 28px,1120px)}}
     @media(prefers-reduced-motion:no-preference){.core{animation:pulse 5s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 80px #67e8f966}}}
   </style>
@@ -47,6 +51,11 @@
       <div class="core">WEB<br>APP</div><div class="node n1">Browser input</div><div class="node n2">AnyApp</div><div class="node n3">FSM_COS</div><div class="node n4">Results</div>
     </div>
   </section>
+  <aside class="anyapp-offer" id="anyapp-desktop-offer" aria-labelledby="anyapp-offer-title" aria-describedby="anyapp-offer-copy" hidden>
+    <div><p class="eyebrow">Optional native companion · Windows x64</p><h2 id="anyapp-offer-title">Prefer a desktop-native Workshop?</h2><p id="anyapp-offer-copy">AnyApp keeps the Workshop close to your machine. Your browser Experience remains right here either way.</p></div>
+    <a id="anyapp-offer-link" href="https://trentbest.github.io/AnyApp/" rel="noopener">Explore AnyApp for Windows ↗</a>
+    <button type="button" id="anyapp-offer-dismiss" aria-label="Dismiss the AnyApp invitation">Dismiss</button>
+  </aside>
   <section id="role">
     <p class="eyebrow">01 / The boundary</p><h2>One application role. Multiple hosts.</h2>
     <p class="muted">AnyApp describes the application-host role. WebApp is its web manifestation; the Windows/WPF host is a sibling manifestation, not a desktop service that the browser must proxy through.</p>
@@ -80,5 +89,6 @@
 </main>
 <footer><div class="wrap">THE SINGULARITY WORKSHOP · WEBAPP · <a href="https://github.com/TrentBest/TheSingularityWorkshop.WebApp">Source on GitHub</a></div></footer>
 <script src="./experience-manifest.js" defer></script>
+<script src="./anyapp-offer.js" defer></script>
 </body>
 </html>
