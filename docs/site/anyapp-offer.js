@@ -7,7 +7,9 @@
 
   const platform = navigator.userAgentData?.platform || navigator.platform || "";
   const mobile = navigator.userAgentData?.mobile ?? /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
-  const windowsDesktop = !mobile && /Windows/i.test(platform);
+  const touchFirst = navigator.maxTouchPoints > 0 &&
+    typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+  const windowsDesktop = !mobile && !touchFirst && /Windows/i.test(platform);
   if (!windowsDesktop) return;
 
   const dismissedKey = "workshop.anyapp.desktop-offer.dismissed";
