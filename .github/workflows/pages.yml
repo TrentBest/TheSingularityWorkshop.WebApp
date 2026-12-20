@@ -109,6 +109,7 @@ jobs:
           test -s docs/site/experience-manifest.js
           node --check docs/site/experience-manifest.js
           node --check docs/site/anyapp-offer.js
+          node scripts/test-anyapp-offer.mjs
           grep -q 'AnyApp' docs/site/index.html
           grep -q 'anyapp-offer.js' docs/site/index.html
           grep -q 'anyapp.windows-download.v1' docs/site/anyapp-offer.js
