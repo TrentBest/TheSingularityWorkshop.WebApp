@@ -81,8 +81,8 @@ for (const [name, markup, id] of [
   assert.match(fragment, /aria-(label|labelledby)=/, name + ": invitation must have an accessible name");
   assert.match(fragment, /aria-live="polite"|role="status"/, name + ": asynchronous appearance must be announced politely");
 }
-assert.match(liveStyles, /@media\s*\\(prefers-reduced-motion:\s*reduce\\)/, "live host must honor reduced motion");
+assert.match(liveStyles, /@media\s*\(prefers-reduced-motion:\s*reduce\)/, "live host must honor reduced motion");
 assert.match(liveStyles, /\.anyapp-live-offer[^}]*animation:\s*none/s, "live invitation must not animate for reduced-motion users");
-assert.match(siteMarkup, /@media\s*\\(prefers-reduced-motion:\s*reduce\\)/, "Pages invitation must honor reduced motion");
+assert.match(siteMarkup, /@media\s*\(prefers-reduced-motion:\s*reduce\)/, "Pages invitation must honor reduced motion");
 
 console.log("PASS: Pages and live invitations; device gating, metadata verification, dismissal, keyboard semantics, and reduced-motion support.");
