@@ -76,13 +76,13 @@ for (const [name, markup, id] of [
   const start = markup.indexOf(`id="${id}"`);
   assert.notEqual(start, -1, name + ": invitation landmark must exist");
   const fragment = markup.slice(Math.max(0, markup.lastIndexOf("<aside", start)), markup.indexOf("</aside>", start) + 7);
-  assert.match(fragment, /<a\\b[^>]*href=/, name + ": native link must be keyboard-focusable");
-  assert.match(fragment, /<button\\b[^>]*type="button"/, name + ": dismissal must be a native keyboard-operable button");
+  assert.match(fragment, /<a\b[^>]*href=/, name + ": native link must be keyboard-focusable");
+  assert.match(fragment, /<button\b[^>]*type="button"/, name + ": dismissal must be a native keyboard-operable button");
   assert.match(fragment, /aria-(label|labelledby)=/, name + ": invitation must have an accessible name");
   assert.match(fragment, /aria-live="polite"|role="status"/, name + ": asynchronous appearance must be announced politely");
 }
-assert.match(liveStyles, /@media\\s*\\(prefers-reduced-motion:\\s*reduce\\)/, "live host must honor reduced motion");
-assert.match(liveStyles, /\\.anyapp-live-offer[^}]*animation:\\s*none/s, "live invitation must not animate for reduced-motion users");
-assert.match(siteMarkup, /@media\\s*\\(prefers-reduced-motion:\\s*reduce\\)/, "Pages invitation must honor reduced motion");
+assert.match(liveStyles, /@media\s*\\(prefers-reduced-motion:\s*reduce\\)/, "live host must honor reduced motion");
+assert.match(liveStyles, /\.anyapp-live-offer[^}]*animation:\s*none/s, "live invitation must not animate for reduced-motion users");
+assert.match(siteMarkup, /@media\s*\\(prefers-reduced-motion:\s*reduce\\)/, "Pages invitation must honor reduced motion");
 
 console.log("PASS: Pages and live invitations; device gating, metadata verification, dismissal, keyboard semantics, and reduced-motion support.");
