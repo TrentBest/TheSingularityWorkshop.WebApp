@@ -108,7 +108,11 @@ jobs:
           test -s docs/site/experience-manifest.json
           test -s docs/site/experience-manifest.js
           node --check docs/site/experience-manifest.js
+          node --check docs/site/anyapp-offer.js
           grep -q 'AnyApp' docs/site/index.html
+          grep -q 'anyapp-offer.js' docs/site/index.html
+          grep -q 'anyapp.windows-download.v1' docs/site/anyapp-offer.js
+          grep -q 'sessionStorage' docs/site/anyapp-offer.js
           grep -q 'transitional' docs/site/index.html
           grep -q 'experience-manifest.json' docs/site/experience-manifest.js
           grep -q 'experience-manifest.js' docs/site/index.html
