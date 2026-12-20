@@ -56,6 +56,11 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
+      - name: Checkout WebApp
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: WebApp
+
       - name: Test AnyApp invitation gates
         working-directory: WebApp
         run: node scripts/test-anyapp-offer.mjs
@@ -63,11 +68,6 @@ jobs:
       - name: Check live invitation script syntax
         working-directory: WebApp
         run: node --check wwwroot/anyapp-offer.js
-
-      - name: Checkout WebApp
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          path: WebApp
 
       - name: Validate source-to-UML inventory
         working-directory: WebApp
