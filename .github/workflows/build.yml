@@ -22,6 +22,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      - name: Test AnyApp invitation gates
+        working-directory: WebApp
+        run: node scripts/test-anyapp-offer.mjs
+
+      - name: Check live invitation script syntax
+        working-directory: WebApp
+        run: node --check wwwroot/anyapp-offer.js
+
       - name: Setup .NET
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6
         with:
