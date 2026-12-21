@@ -46,6 +46,16 @@ assert.equal(valid.fetchCalls, 1);
 const malformed = await executeReader({ manifest: { schemaVersion: 2 } });
 assert.match(malformed.output, /does not match the expected Experience manifest v1 shape/);
 
+const malformedArtifact = JSON.parse(JSON.stringify(fixture));
+malformedArtifact.artifacts[0].sha256 = "not-a-digest";
+const invalidArtifact = await executeReader({ manifest: malformedArtifact });
+assert.match(invalidArtifact.output, /artifact pins and semantic requirement versions/);
+
+const malformedRequirement = JSON.parse(JSON.stringify(fixture));
+malformedRequirement.requirements[0].contractVersions.minimumInclusive.major = "1";
+const invalidRequirement = await executeReader({ manifest: malformedRequirement });
+assert.match(invalidRequirement.output, /artifact pins and semantic requirement versions/);
+
 const unavailable = await executeReader({ responseOk: false, status: 503 });
 assert.match(unavailable.output, /Manifest request failed: HTTP 503/);
 
