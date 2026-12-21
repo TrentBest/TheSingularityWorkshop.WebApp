@@ -94,11 +94,17 @@ The Pages workflow checks out the current WebApp development source together wit
 
 ## Latest Pages deployment evidence
 
-The refreshed proof dock was deployed successfully from `development` at exact source commit [`228fecfd22ba5ba6213dc260d4d151fb7ef136d9`](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/commit/228fecfd22ba5ba6213dc260d4d151fb7ef136d9) by [WebApp Pages workflow #16](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/50731109969). The deployment log records `pages_build_version = 228fecfd22ba5ba6213dc260d4d151fb7ef136d9`, reports success, and sets the environment URL to https://trentbest.github.io/TheSingularityWorkshop.WebApp/. The uploaded Pages artifact digest is `sha256:cead0947f9bec9af65e13674cefd156d9d6fcdfb8f3be9a9b75ac0c8ecb49829`.
+The refreshed proof dock and executable manifest-reader checks were deployed successfully from `development` at exact source commit [`e84b142dd498fafe5192657269dc27a40c526b9d`](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/commit/e84b142dd498fafe5192657269dc27a40c526b9d) by [WebApp Pages workflow #20](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/50731911317). The deployment log records `pages_build_version = e84b142dd498fafe5192657269dc27a40c526b9d`, reports success, and sets the environment URL to https://trentbest.github.io/TheSingularityWorkshop.WebApp/. The uploaded Pages artifact digest is `sha256:d94b5f998cda32e08bd63a1b8cf5037f00b3af6fe8f7fcee3178801d747d3fac`.
 
 At the exact deployment source head:
-- [Build #331](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/50731109678): .NET 10 source integration, dependency audit, build, and tests passed; published-package-build was skipped.
-- [Sith Policy #149](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/50731109649): passed; exactly `development` and `master` exist.
-- [Pages workflow #16](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/50731109969): sibling source restore/build/tests, canonical Experiences manifest staging and validation, static entry-point/manifest-reader checks, artifact upload, branch gate, and deployment all passed.
+- [Build #337](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/50731910998): .NET 10 source integration, dependency audit, build, and tests passed; published-package-build was skipped.
+- [Sith Policy #155](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/50731910986): passed; exactly `development` and `master` exist.
+- [Pages workflow #20](https://github.com/TrentBest/TheSingularityWorkshop.WebApp/actions/runs/50731911317): sibling source restore/build/tests, canonical Experiences manifest staging and validation, executable manifest-reader checks, static entry-point checks, artifact upload, branch gate, and deployment all passed.
 
 This confirms GitHub Pages deployment-service success, not independent browser/device acceptance. The deployed site remains a static architecture/proof portal, not the live ASP.NET WebApp runtime. NuGet/package publication remains frozen.
+
+## Executable manifest-reader verification
+
+The Pages workflow checks out the canonical Experiences development fixture and stages it as `docs/site/experience-manifest.json`. It then runs `scripts/test-experience-manifest.mjs`, which executes the actual `docs/site/experience-manifest.js` reader in a Node VM with controlled DOM and fetch implementations. Assertions cover successful rendering of Experience identity, immutable artifact root/digest, and semantic requirements; malformed-schema failure; HTTP 503 failure; and the no-target/no-fetch path.
+
+This is deterministic script-level coverage of the browser reader, not full browser/device end-to-end acceptance. The fixture remains an example, not a published or verified artifact closure; the page does not resolve Repository bytes, compose FSM_COS, or activate FSM_Execution.
