@@ -19,6 +19,7 @@ on:
       - "wwwroot/app.css"
       - "wwwroot/anyapp-offer.js"
       - "scripts/test-anyapp-offer.mjs"
+      - "scripts/test-experience-manifest.mjs"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
