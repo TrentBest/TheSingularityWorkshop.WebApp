@@ -9,6 +9,7 @@ on:
       - "wwwroot/app.css"
       - "wwwroot/anyapp-offer.js"
       - "scripts/test-anyapp-offer.mjs"
+      - "scripts/test-experience-manifest.mjs"
       - ".github/workflows/pages.yml"
   pull_request:
     branches: [development]
@@ -118,6 +119,7 @@ jobs:
           node --check docs/site/experience-manifest.js
           node --check docs/site/anyapp-offer.js
           node scripts/test-anyapp-offer.mjs
+          node scripts/test-experience-manifest.mjs docs/site/experience-manifest.json
           grep -q 'AnyApp' docs/site/index.html
           grep -q 'anyapp-offer.js' docs/site/index.html
           grep -q 'anyapp.windows-download.v1' docs/site/anyapp-offer.js
