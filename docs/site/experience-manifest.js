@@ -9,13 +9,34 @@
       const response = await fetch("./experience-manifest.json", { cache: "no-store" });
       if (!response.ok) throw new Error(`Manifest request failed: HTTP ${response.status}`);
       const manifest = await response.json();
+      const isRecord = value => typeof value === "object" && value !== null && !Array.isArray(value);
+      const isText = value => typeof value === "string" && value.trim().length > 0;
+      const isVersion = value => isRecord(value) &&
+        ["major", "minor", "patch"].every(part => Number.isSafeInteger(value[part]) && value[part] >= 0);
+      const validArtifacts = Array.isArray(manifest.artifacts) && manifest.artifacts.every(artifact =>
+        isRecord(artifact) &&
+        isText(artifact.bundleId) &&
+        isText(artifact.version) &&
+        typeof artifact.sha256 === "string" &&
+        /^[a-fA-F0-9]{64}$/.test(artifact.sha256));
+      const validRequirements = Array.isArray(manifest.requirements) && manifest.requirements.every(requirement =>
+        isRecord(requirement) &&
+        isText(requirement.capabilityId) &&
+        typeof requirement.required === "boolean" &&
+        isRecord(requirement.contractVersions) &&
+        isVersion(requirement.contractVersions.minimumInclusive) &&
+        (requirement.contractVersions.maximumExclusive === null ||
+          isVersion(requirement.contractVersions.maximumExclusive)));
+
       if (manifest.schemaVersion !== 1 ||
           !Number.isSafeInteger(manifest.experienceId) ||
-          typeof manifest.experienceKey !== "string" ||
-          typeof manifest.version !== "string" ||
-          !Array.isArray(manifest.artifacts) ||
-          !Array.isArray(manifest.requirements)) {
-        throw new Error("The loaded document does not match the expected Experience manifest v1 shape.");
+          manifest.experienceId <= 0 ||
+          !isText(manifest.experienceKey) ||
+          !isText(manifest.version) ||
+          !isText(manifest.title) ||
+          !validArtifacts ||
+          !validRequirements) {
+        throw new Error("The loaded document does not match the expected Experience manifest v1 shape, including artifact pins and semantic requirement versions.");
       }
 
       const lines = [
