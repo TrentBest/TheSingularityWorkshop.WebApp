@@ -10,6 +10,7 @@ on:
       - "wwwroot/anyapp-offer.js"
       - "scripts/test-anyapp-offer.mjs"
       - "scripts/test-experience-manifest.mjs"
+      - "scripts/test-pipeline-observatory.mjs"
       - ".github/workflows/pages.yml"
   pull_request:
     branches: [development]
@@ -118,6 +119,7 @@ jobs:
           test -s docs/site/experience-manifest.json
           test -s docs/site/experience-manifest.js
           node --check docs/site/pipeline-observatory.js
+          node scripts/test-pipeline-observatory.mjs
           node --check docs/site/experience-manifest.js
           node --check docs/site/anyapp-offer.js
           node scripts/test-anyapp-offer.mjs
