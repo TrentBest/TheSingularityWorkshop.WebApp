@@ -117,6 +117,7 @@ jobs:
           test -s docs/site/index.html
           test -s docs/site/experience-manifest.json
           test -s docs/site/experience-manifest.js
+          node --check docs/site/pipeline-observatory.js
           node --check docs/site/experience-manifest.js
           node --check docs/site/anyapp-offer.js
           node scripts/test-anyapp-offer.mjs
@@ -128,6 +129,9 @@ jobs:
           grep -q 'transitional' docs/site/index.html
           grep -q 'experience-manifest.json' docs/site/experience-manifest.js
           grep -q 'experience-manifest.js' docs/site/index.html
+          grep -q 'pipeline-observatory.js' docs/site/index.html
+          grep -q 'FSM_Execution' docs/site/index.html
+          grep -q 'data-host-selector' docs/site/index.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
