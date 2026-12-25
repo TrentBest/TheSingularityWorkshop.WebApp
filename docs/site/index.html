@@ -29,6 +29,7 @@
     .status{border-left:3px solid var(--gold);padding:14px 18px;background:#211f25;color:var(--muted);border-radius:0 12px 12px 0}
     footer{border-top:1px solid var(--line);margin-top:54px;padding:28px 0;color:var(--muted);font-size:.85rem}
     .card pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font:13px/1.6 ui-monospace,monospace}
+    .host-selector{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0 14px}.host-selector button{border:1px solid #53617b;border-radius:999px;padding:10px 17px;background:#151d2b;color:var(--ink);font:700 .9rem system-ui;cursor:pointer}.host-selector button[aria-pressed="true"]{background:#234355;border-color:var(--cyan);color:#fff;box-shadow:0 0 22px #67e8f922}.host-selector button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.host-inspector{max-width:760px;margin-bottom:18px}.pipeline-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.pipeline-stage{padding:18px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#1b2536,#141a27)}.pipeline-stage h3{margin:8px 0;color:var(--ink);font-size:1rem}.pipeline-stage p{margin:0 0 10px;color:var(--muted);font-size:.9rem}.pipeline-stage a{font-size:.84rem}.stage-state{display:inline-block;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800}.stage-state.partial{color:var(--gold)}.stage-state.pending{color:#c4b5fd}.observatory-note{margin-top:18px;padding:14px 18px;border-left:3px solid var(--cyan);background:#172333;color:var(--muted);border-radius:0 10px 10px 0}.observatory-note strong{color:var(--ink)}@media(max-width:760px){.pipeline-grid{grid-template-columns:1fr}}
     .anyapp-offer{display:none;margin:0 auto 28px;padding:18px 20px;border:1px solid #4b7180;border-radius:16px;background:linear-gradient(120deg,#142638,#1b2030);align-items:center;justify-content:space-between;gap:18px}
     .anyapp-offer[data-state="ready"]{display:flex}.anyapp-offer h2{font-size:1.12rem;margin:0 0 4px}.anyapp-offer p{margin:0;color:var(--muted);font-size:.9rem}.anyapp-offer a{display:inline-block;flex:0 0 auto;padding:10px 14px;border:1px solid var(--cyan);border-radius:9px;text-decoration:none;font-weight:700}.anyapp-offer button{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:8px}.anyapp-offer button:focus-visible,.anyapp-offer a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     @media(max-width:760px){.anyapp-offer{flex-wrap:wrap}.anyapp-offer a{width:100%;text-align:center}}
@@ -96,6 +97,32 @@
     </div>
     <p class="muted">This is the shared target, not a claim of completed execution. FSM_COS composition currently produces a RuntimeAssembly; the typed RuntimeAssembly → FSM_Execution execution contract remains open in <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_Execution/issues/23">FSM_Execution #23 ↗</a>. Hosts present and provide environment-specific capabilities; they do not create competing executors.</p>
   </section>
+  <section id="pipeline-observatory">
+    <p class="eyebrow">03 / Host observatory</p><h2>One Experience. Five ways into the world.</h2>
+    <p class="muted">Choose a manifestation to inspect its responsibility. The pipeline stages remain shared; selecting a host changes only the environment-specific boundary, never the meaning or execution authority of the Experience.</p>
+    <div class="host-selector" data-host-selector role="group" aria-label="Choose an application manifestation">
+      <button type="button" data-host="anyapp" aria-pressed="false">AnyApp</button>
+      <button type="button" data-host="webapp" aria-pressed="true">WebApp</button>
+      <button type="button" data-host="myvr" aria-pressed="false">MyVR</button>
+      <button type="button" data-host="serverapp" aria-pressed="false">ServerApp</button>
+      <button type="button" data-host="consoleapp" aria-pressed="false">ConsoleApp</button>
+    </div>
+    <article class="card host-inspector" aria-live="polite">
+      <span class="tag">Selected manifestation</span>
+      <h3 data-host-title>WebApp</h3>
+      <p class="muted" data-host-role>Reusable browser/server host</p>
+      <p data-host-boundary>Owns ASP.NET Core lifecycle, HTTP/browser boundaries, web sessions, and observable web presentation. The server host is not the static GitHub Pages artifact.</p>
+    </article>
+    <div class="pipeline-grid" aria-label="Shared pipeline implementation status">
+      <article class="pipeline-stage"><span class="stage-state partial">Fixture only</span><h3>01 · Manifest</h3><p>Schema-v1 identity and semantic requirements load from the canonical Experiences example.</p><a href="https://github.com/TrentBest/TheSingularityWorkshop.Experiences/tree/development/docs/contracts">Contract source ↗</a></article>
+      <article class="pipeline-stage"><span class="stage-state pending">Pending</span><h3>02 · Artifact closure</h3><p>Resolve immutable repository artifacts, verify their digests, and establish the complete dependency closure.</p><a href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/issues/20">MicroBundleDomain #20 ↗</a></article>
+      <article class="pipeline-stage"><span class="stage-state partial">Composition only</span><h3>03 · FSM_COS</h3><p>RuntimeAssembly composition exists. This page does not claim that composition has been executed.</p><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/issues/48">FSM_COS #48 ↗</a></article>
+      <article class="pipeline-stage"><span class="stage-state pending">Typed handoff open</span><h3>04 · FSM_Execution</h3><p>The RuntimeAssembly-to-work-unit/execution contract remains upstream work; no host-local substitute is being invented.</p><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_Execution/issues/23">FSM_Execution #23 ↗</a></article>
+      <article class="pipeline-stage"><span class="stage-state partial">Host foundation</span><h3>05 · Host adapter</h3><p>WebApp has a tested ASP.NET Core host. Canonical Experience activation and observable execution results remain pending.</p><a href="https://github.com/TrentBest/TheSingularityWorkshop.WebApp/issues/10">WebApp #10 ↗</a></article>
+      <article class="pipeline-stage"><span class="stage-state pending">Consumer bridge open</span><h3>06 · WebPage</h3><p>Public portal, authoring, visitor journey, and showcase remain distinct from the reusable WebApp host.</p><a href="https://github.com/TrentBest/WebPage/issues/100">WebPage #100 ↗</a></article>
+    </div>
+    <p class="observatory-note"><strong>Reading this correctly:</strong> “Implemented” means the named boundary exists in source; “composition only” does not mean execution; “pending” means no end-to-end proof yet. This is a source-backed status board, not live runtime telemetry.</p>
+  </section>
   <section id="manifest">
     <p class="eyebrow">03 / Shared Experience contract</p><h2>One manifest. Different manifestations.</h2>
     <p class="muted">This panel loads the canonical Experiences.Contracts schema-v1 example from the Experiences development source. It demonstrates browser-side reading of the shared identity, immutable artifact roots, and semantic requirements. It is a contract fixture—not a published Experience, verified artifact closure, or runtime activation.</p>
@@ -122,6 +149,7 @@
 </main>
 <footer><div class="wrap">THE SINGULARITY WORKSHOP · WEBAPP · <a href="https://github.com/TrentBest/TheSingularityWorkshop.WebApp">Source on GitHub</a></div></footer>
 <script src="./experience-manifest.js" defer></script>
+<script src="./pipeline-observatory.js" defer></script>
 <script src="./anyapp-offer.js" defer></script>
 </body>
 </html>
